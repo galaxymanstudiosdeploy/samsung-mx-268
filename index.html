@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F3F5F8" id="meta-theme-color" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>SAMSUNG MX Advisory · Best Buy #268</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="stylesheet" href="./styles/tokens.css" />
+  <link rel="stylesheet" href="./styles/layout.css" />
+  <link rel="stylesheet" href="./styles/components.css" />
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- Landscape Navigation Rail (auto-shown in landscape tablet mode) -->
+    <aside class="nav-rail" aria-label="Primary Navigation">
+      <div class="rail-top">
+        <div class="rail-brand">
+          <div class="brand-mark" aria-hidden="true">MX</div>
+          <div class="rail-samsung-lockup" id="rail-samsung-lockup"></div>
+        </div>
+        <nav id="rail-nav" aria-label="MX Categories"></nav>
+      </div>
+      <div class="rail-bottom">
+        <div class="rail-divider"></div>
+        <button class="rail-btn" id="rail-theme-btn" type="button" aria-label="Toggle Light and Dark Theme"></button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="workspace-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="topbar-brand-mobile">
+            <div class="topbar-samsung-inline" id="topbar-samsung-lockup"></div>
+            <span class="topbar-divider-pipe" aria-hidden="true"></span>
+          </div>
+          <div class="topbar-title-group">
+            <span class="topbar-eyebrow" id="topbar-eyebrow">Samsung Experience Consultant</span>
+            <h1 class="topbar-title" id="topbar-title">MX Advisory Hub</h1>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="basket-topbar-btn" id="basket-topbar-btn" type="button" data-route="basket" aria-label="Open Customer Basket Builder">
+            <span id="basket-topbar-label">Basket (0)</span>
+          </button>
+          <button class="compare-tray-btn" id="compare-tray-btn" type="button" data-route="compare" aria-label="Open Side-by-Side Comparison">
+            <span id="compare-tray-label">Compare (0)</span>
+          </button>
+          <button class="store-status-btn" id="store-status-btn" type="button" aria-label="Configure Best Buy Store 268 Settings">
+            <span class="status-dot is-setup" id="store-status-dot" aria-hidden="true"></span>
+            <span id="store-status-label">Store #268 · Concord Mills</span>
+          </button>
+          <div class="status-pill" id="orientation-pill" title="Active Galaxy Tab layout orientation">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="orientation-label">Portrait</span>
+          </div>
+          <button class="icon-action-btn" id="topbar-theme-btn" type="button" aria-label="Toggle Light and Dark Mode"></button>
+        </div>
+      </header>
+
+      <div class="stage">
+        <main class="main-canvas" id="main-canvas" tabindex="-1"></main>
+
+        <!-- Adaptive Inspector: Split Pane in Landscape / Bottom Sheet in Portrait -->
+        <div class="inspector-backdrop" id="inspector-backdrop" aria-hidden="true"></div>
+        <aside class="detail-inspector" id="detail-inspector" aria-label="Device Class Details" aria-hidden="true">
+          <div class="inspector-drag-handle" aria-hidden="true"></div>
+          <div class="inspector-header">
+            <div style="min-width: 0;">
+              <span class="topbar-eyebrow" id="inspector-eyebrow">Device Class</span>
+              <h2 class="topbar-title" id="inspector-title">Select a Class</h2>
+            </div>
+            <button class="inspector-close-btn" id="inspector-close-btn" type="button" aria-label="Close details"></button>
+          </div>
+          <div class="inspector-body" id="inspector-body"></div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- Portrait Bottom Dock (auto-shown in portrait tablet mode) -->
+    <nav class="bottom-dock" id="bottom-dock" aria-label="Primary Navigation"></nav>
+  </div>
+
+  <!-- Best Buy Store #268 Settings & Backup Modal -->
+  <div class="modal-overlay" id="bby-modal" role="dialog" aria-modal="true" aria-labelledby="bby-modal-title">
+    <div class="modal-card">
+      <div class="inspector-header">
+        <div style="min-width: 0;">
+          <span class="topbar-eyebrow">Store #268 · Floor Mode &amp; Optional Live API</span>
+          <h2 class="topbar-title" id="bby-modal-title">Store #268 · Concord Mills, NC</h2>
+        </div>
+        <button class="inspector-close-btn" id="bby-modal-close" type="button" aria-label="Close Store Settings"></button>
+      </div>
+      <form class="modal-body" id="bby-settings-form">
+        <div class="field-group">
+          <label class="field-label" for="bby-store-input">Best Buy Store Number</label>
+          <input class="oneui-input" id="bby-store-input" type="text" inputmode="numeric" value="268" placeholder="268" required />
+          <p class="field-help">Default: <strong>268</strong> (Best Buy Concord Mills, NC). Zero-Key Floor Mode works completely offline with editable promos, stock tags, photos, and 1-tap BestBuy.com checks.</p>
+        </div>
+
+        <div class="inspector-block">
+          <h3 class="inspector-block-title">Install on Samsung Galaxy S Tablet</h3>
+          <p class="field-help" style="margin-bottom: 10px;">
+            Run <code>.\package-for-tablet.ps1</code> to build your standalone offline <code>dist-tablet/</code> bundle (with all saved photos &amp; weekly prices), upload to Netlify Drop / GitHub Pages, or open on your tablet via <code>.\start-for-tablet.ps1</code> and tap <strong>Add to Home Screen</strong> in Samsung Internet or Chrome.
+          </p>
+          <div class="bby-btn-row">
+            <button class="primary-pill-btn" id="pwa-install-btn" type="button" hidden>Install App on This Device</button>
+            <button class="secondary-pill-btn" id="floor-export-btn" type="button">Export JSON Backup</button>
+            <label class="secondary-pill-btn" style="cursor: pointer;">
+              <span>Import JSON</span>
+              <input id="floor-import-input" type="file" accept="application/json,.json" hidden />
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-divider"></div>
+
+        <div class="field-group">
+          <label class="field-label" for="bby-key-input">Optional: Best Buy Developer API Key</label>
+          <div style="display: flex; gap: 8px;">
+            <input class="oneui-input" id="bby-key-input" type="password" autocomplete="off" placeholder="Optional — paste key from developer.bestbuy.com" />
+            <button class="secondary-pill-btn" id="bby-toggle-key" type="button">Show</button>
+          </div>
+          <p class="field-help">
+            Not required for Floor Mode. If you later register a free key at <a href="https://developer.bestbuy.com/" target="_blank" rel="noopener noreferrer" style="color: var(--accent-primary); font-weight: 700;">developer.bestbuy.com</a>, paste it here to add automatic live Best Buy API sync.
+          </p>
+        </div>
+
+        <label class="toggle-row" for="bby-new-only">
+          <div>
+            <div style="font-size: var(--text-sm); font-weight: 700;">New Products Only (API Mode)</div>
+            <div style="font-size: var(--text-xs); color: var(--text-secondary);">Hide Refurbished &amp; Open-Box items when syncing API</div>
+          </div>
+          <input id="bby-new-only" type="checkbox" checked style="width: 22px; height: 22px; accent-color: var(--accent-primary);" />
+        </label>
+
+        <div id="bby-modal-feedback" aria-live="polite"></div>
+
+        <div class="bby-btn-row" style="justify-content: space-between;">
+          <button class="secondary-pill-btn" id="bby-clear-key" type="button">Clear API Key</button>
+          <button class="primary-pill-btn" id="bby-save-test" type="submit">Save Store Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Quick Floor Edit Modal (Zero-Key Pricing, Promos, Stock & Product Photo) -->
+  <div class="modal-overlay" id="floor-edit-modal" role="dialog" aria-modal="true" aria-labelledby="floor-edit-title">
+    <div class="modal-card">
+      <div class="inspector-header">
+        <div style="min-width: 0;">
+          <span class="topbar-eyebrow" id="floor-edit-eyebrow">Quick Floor Edit · Store #268</span>
+          <h2 class="topbar-title" id="floor-edit-title">Edit Device</h2>
+        </div>
+        <button class="inspector-close-btn" id="floor-edit-close" type="button" aria-label="Close Quick Floor Edit"></button>
+      </div>
+      <form class="modal-body" id="floor-edit-form">
+        <input type="hidden" id="fe-model-id" />
+
+        <div class="field-group">
+          <span class="field-label">Store #268 Stock Status</span>
+          <div class="stock-segment-grid" id="fe-stock-group"></div>
+        </div>
+
+        <div class="field-row-2">
+          <div class="field-group">
+            <label class="field-label" for="fe-sale-price">Floor Sale Price ($)</label>
+            <input class="oneui-input" id="fe-sale-price" type="number" step="0.01" min="0" placeholder="Leave blank for MSRP" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="fe-msrp">MSRP ($)</label>
+            <input class="oneui-input" id="fe-msrp" type="number" step="0.01" min="0" />
+          </div>
+        </div>
+
+        <div class="field-row-2">
+          <div class="field-group">
+            <label class="field-label" for="fe-sku">Best Buy 7-Digit SKU</label>
+            <input class="oneui-input" id="fe-sku" type="text" inputmode="numeric" placeholder="e.g. 6570299" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="fe-promo-note">Promo / Trade-In Note</label>
+            <input class="oneui-input" id="fe-promo-note" type="text" placeholder="e.g. $150 off w/ activation" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="fe-image-url">Product Image (URL or Tablet Photo)</label>
+          <div class="photo-preview-row">
+            <div class="photo-preview-box" id="fe-photo-preview"></div>
+            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px;">
+              <input class="oneui-input" id="fe-image-url" type="url" placeholder="Paste BestBuy.com / Samsung image URL..." style="height: 38px; font-size: 0.78rem;" />
+              <div class="bby-btn-row" style="margin-top: 0;">
+                <label class="floor-mini-btn" style="cursor: pointer;">
+                  <span>Upload / Camera Photo</span>
+                  <input id="fe-photo-file" type="file" accept="image/*" hidden />
+                </label>
+                <button class="floor-mini-btn" id="fe-remove-photo" type="button">Clear Photo</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="fe-feedback" aria-live="polite"></div>
+
+        <div class="bby-btn-row" style="justify-content: space-between;">
+          <button class="secondary-pill-btn" id="fe-reset-btn" type="button">Reset Defaults</button>
+          <button class="primary-pill-btn" type="submit">Save Floor Card</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Weekly Promo & Price Sync Modal -->
+  <div class="modal-overlay" id="weekly-sync-modal" role="dialog" aria-modal="true" aria-labelledby="weekly-sync-title">
+    <div class="modal-card">
+      <div class="inspector-header">
+        <div style="min-width: 0;">
+          <span class="topbar-eyebrow">Weekly Sunday Ad Updater · Store #268</span>
+          <h2 class="topbar-title" id="weekly-sync-title">Sync Weekly Promos &amp; Pricing</h2>
+        </div>
+        <button class="inspector-close-btn" id="weekly-sync-close" type="button" aria-label="Close Weekly Sync"></button>
+      </div>
+      <div class="modal-body" id="weekly-sync-body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

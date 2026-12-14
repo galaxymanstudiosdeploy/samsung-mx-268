@@ -1,0 +1,330 @@
+/* ==========================================================================
+   Samsung Galaxy S Tablet Adaptive Shell — Zero-Scaling Portrait & Landscape
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  touch-action: manipulation;
+  background-color: var(--bg-canvas);
+  overflow-x: hidden;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.45;
+  color: var(--text-primary);
+  background-color: var(--bg-canvas);
+  min-height: 100dvh;
+  width: 100%;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-base) var(--ease-oneui),
+    color var(--dur-base) var(--ease-oneui);
+}
+
+/* App Shell — Portrait First (Topbar + Scrollable Canvas + Bottom Dock) */
+.app-shell {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr;
+  min-height: 100dvh;
+  width: 100%;
+  padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
+}
+
+/* Left Rail (hidden in portrait, shown in landscape >= 840px) */
+.nav-rail {
+  display: none;
+}
+
+/* Bottom Navigation Dock (shown in portrait / narrow viewports) */
+.bottom-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  height: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
+  padding: 6px max(12px, env(safe-area-inset-left, 0px))
+    calc(8px + env(safe-area-inset-bottom, 0px))
+    max(12px, env(safe-area-inset-right, 0px));
+  background: var(--bg-nav);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border-subtle);
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  align-items: center;
+}
+
+/* Main Workspace Column */
+.workspace-column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  width: 100%;
+}
+
+/* Top Bar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  min-height: var(--topbar-height);
+  padding: calc(10px + env(safe-area-inset-top, 0px)) var(--space-5) 10px;
+  background: var(--bg-nav);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* Main Content + Adaptive Inspector Wrapper */
+.stage {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  position: relative;
+}
+
+.main-canvas {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  padding: var(--space-5) var(--space-5) var(--space-8);
+  max-width: 1440px;
+  margin: 0 auto;
+  container-type: inline-size;
+  container-name: canvas;
+}
+
+/* Responsive Adaptive Grids (Driven by Container Queries = Zero Orientation Glitches) */
+.hub-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+@container canvas (min-width: 600px) {
+  .hub-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+}
+
+.tier-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+@container canvas (min-width: 580px) {
+  .tier-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+}
+
+@container canvas (min-width: 1060px) {
+  .tier-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.system-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+@container canvas (min-width: 720px) {
+  .system-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+}
+
+/* ==========================================================================
+   Adaptive Detail Inspector
+   Portrait: Smooth Bottom Sheet Modal
+   Landscape (>= 1024px): Docked Split-Pane Inspector (One UI Multitask style)
+   ========================================================================== */
+.inspector-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--bg-overlay);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-base) var(--ease-oneui);
+}
+
+.inspector-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.detail-inspector {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  max-height: 84dvh;
+  background: var(--bg-surface-elevated);
+  border-top-left-radius: var(--radius-panel);
+  border-top-right-radius: var(--radius-panel);
+  border-top: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-lg);
+  transform: translateY(110%);
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform var(--dur-slow) var(--ease-oneui),
+    visibility 0s linear var(--dur-slow);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.detail-inspector.is-open {
+  transform: translateY(0);
+  visibility: visible;
+  pointer-events: auto;
+  transition: transform var(--dur-slow) var(--ease-oneui),
+    visibility 0s linear 0s;
+}
+
+/* ==========================================================================
+   LANDSCAPE TABLET MODE (>= 840px wide and landscape, or wide screens >= 960px)
+   Switches seamlessly from Bottom Dock -> Left Navigation Rail
+   ========================================================================== */
+@media (min-width: 840px) and (orientation: landscape), (min-width: 960px) {
+  .app-shell {
+    grid-template-columns: var(--rail-width) minmax(0, 1fr);
+    grid-template-rows: 1fr;
+    padding-bottom: 0;
+  }
+
+  .bottom-dock {
+    display: none;
+  }
+
+  .nav-rail {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    overflow-y: auto;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: calc(16px + env(safe-area-inset-top, 0px)) 10px
+      calc(16px + env(safe-area-inset-bottom, 0px));
+    background: var(--bg-nav);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-right: 1px solid var(--border-subtle);
+  }
+
+  .main-canvas {
+    padding: var(--space-6) var(--space-6) var(--space-10);
+  }
+}
+
+/* Wide Landscape Tablet (Galaxy Tab S Landscape 1180px+): Expanded Rail + Split Inspector */
+@media (min-width: 1180px) and (orientation: landscape), (min-width: 1240px) {
+  .app-shell {
+    grid-template-columns: var(--rail-width-wide) minmax(0, 1fr);
+  }
+
+  .nav-rail {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .nav-rail .rail-label {
+    display: inline;
+  }
+
+  .nav-rail .rail-btn {
+    justify-content: flex-start;
+    padding: 0 14px;
+    gap: 12px;
+  }
+
+  .nav-rail .rail-brand-text {
+    display: flex;
+  }
+}
+
+/* Split-Pane Inspector in Landscape (>= 1024px) */
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1120px) {
+  .inspector-backdrop {
+    display: none;
+  }
+
+  .detail-inspector {
+    position: sticky;
+    top: var(--topbar-height);
+    left: auto;
+    right: auto;
+    bottom: auto;
+    height: calc(100dvh - var(--topbar-height));
+    max-height: none;
+    width: 0;
+    flex-shrink: 0;
+    transform: none;
+    border-radius: 0;
+    border-top: none;
+    border-left: 0 solid var(--border-subtle);
+    box-shadow: none;
+    padding-bottom: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: width var(--dur-slow) var(--ease-oneui),
+      opacity var(--dur-base) var(--ease-oneui);
+  }
+
+  .detail-inspector.is-open {
+    width: var(--inspector-width);
+    border-left-width: 1px;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .inspector-drag-handle {
+    display: none;
+  }
+}
+
+/* Tablet Portrait Sweet Spot (e.g. Galaxy Tab S Portrait 720px–959px) */
+@media (min-width: 680px) and (orientation: portrait) {
+  .main-canvas {
+    padding: var(--space-6) var(--space-6) var(--space-8);
+  }
+
+  .detail-inspector {
+    max-width: 680px;
+    margin: 0 auto;
+    border-left: 1px solid var(--border-subtle);
+    border-right: 1px solid var(--border-subtle);
+  }
+}

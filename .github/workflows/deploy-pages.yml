@@ -1,0 +1,132 @@
+name: Deploy SAMSUNG MX Advisory to GitHub Pages
+
+on:
+  push:
+    branches: ['main']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: 'pages'
+  cancel-in-progress: true
+
+jobs:
+  build_and_deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build offline-ready PWA bundle
+        run: |
+          mkdir -p _site
+          cp index.html manifest.webmanifest .nojekyll _site/
+          cp -r styles src assets _site/
+
+          BUILD_ID=$(date -u +%Y%m%d-%H%M%S)
+          PRODUCT_ENTRIES=""
+          if [ -d "_site/assets/products" ]; then
+            for f in _site/assets/products/*; do
+              [ -f "$f" ] || continue
+              base=$(basename "$f")
+              PRODUCT_ENTRIES="${PRODUCT_ENTRIES}  './assets/products/${base}',\n"
+            done
+          fi
+
+          cat > _site/sw.js <<EOF
+          const CACHE_NAME = 'mx-sales-studio-gh-${BUILD_ID}';
+          const PRECACHE_URLS = [
+            './',
+            './index.html',
+            './manifest.webmanifest',
+            './assets/icon.svg',
+            './styles/tokens.css',
+            './styles/layout.css',
+            './styles/components.css',
+            './src/data/catalog.js',
+            './src/data/sellingData.js',
+            './src/components/icons.js',
+            './src/services/bestbuy.js',
+            './src/services/floorStore.js',
+            './src/services/basketStore.js',
+            './src/views/compareView.js',
+            './src/views/qualifierView.js',
+            './src/views/basketView.js',
+            './src/app.js',
+          $(printf "%b" "$PRODUCT_ENTRIES")
+          ];
+
+          self.addEventListener('install', (event) => {
+            event.waitUntil(
+              caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS))
+            );
+            self.skipWaiting();
+          });
+
+          self.addEventListener('activate', (event) => {
+            event.waitUntil(
+              caches.keys().then((keys) =>
+                Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+              )
+            );
+            self.clients.claim();
+          });
+
+          self.addEventListener('fetch', (event) => {
+            if (event.request.method !== 'GET') return;
+            const url = new URL(event.request.url);
+            if (url.pathname.startsWith('/api/')) return;
+
+            if (
+              url.pathname.endsWith('/assets/products/manifest.json') ||
+              url.pathname.endsWith('/assets/products/floor-sheet.json')
+            ) {
+              event.respondWith(
+                fetch(event.request)
+                  .then((res) => {
+                    if (res && res.status === 200) {
+                      const clone = res.clone();
+                      caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+                    }
+                    return res;
+                  })
+                  .catch(() => caches.match(event.request))
+              );
+              return;
+            }
+
+            event.respondWith(
+              caches.match(event.request).then((cached) => {
+                const networkFetch = fetch(event.request)
+                  .then((response) => {
+                    if (response && response.status === 200 && response.type === 'basic') {
+                      const clone = response.clone();
+                      caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+                    }
+                    return response;
+                  })
+                  .catch(() => cached);
+                return cached || networkFetch;
+              })
+            );
+          });
+          EOF
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '_site'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

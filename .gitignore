@@ -1,0 +1,6 @@
+# Generated tablet bundles & OS clutter
+dist-tablet/
+mx-sales-studio-tablet.zip
+.DS_Store
+Thumbs.db
+*.log

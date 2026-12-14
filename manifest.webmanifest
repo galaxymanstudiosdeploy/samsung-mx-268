@@ -1,0 +1,20 @@
+{
+  "name": "SAMSUNG MX Advisory · Best Buy #268",
+  "short_name": "SAMSUNG MX",
+  "description": "Samsung Experience Consultant executive retail platform for Best Buy Store #268 (Concord Mills, NC).",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#080A0F",
+  "theme_color": "#1428A0",
+  "categories": ["business", "productivity", "shopping"],
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

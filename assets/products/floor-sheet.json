@@ -1,0 +1,52 @@
+{
+  "version": 3,
+  "checkedDate": "Dec 14, 2026",
+  "updatedAt": "2026-12-14T22:50:00Z",
+  "tierPricing": {
+    "galaxy-s26::256GB": {
+      "salePrice": 849.99,
+      "promoNote": "Best Buy Holiday Deal · Dec 2026"
+    },
+    "galaxy-s26::512GB": {
+      "salePrice": 949.99,
+      "promoNote": "Best Buy Holiday Deal · Dec 2026"
+    },
+    "galaxy-s26-plus::256GB": {
+      "salePrice": 1049.99,
+      "promoNote": "Best Buy Holiday Deal · Dec 2026"
+    },
+    "galaxy-s26-ultra::256GB": {
+      "salePrice": 1199.99,
+      "promoNote": "Best Buy Holiday Deal · Unlocked"
+    },
+    "galaxy-tab-s11-ultra::512GB": {
+      "salePrice": 1099.99,
+      "promoNote": "Best Buy Holiday Deal · Save $400"
+    },
+    "galaxy-tab-s10-fe::128GB": {
+      "salePrice": 349.99,
+      "promoNote": "Best Buy Holiday Deal · S Pen Incl."
+    },
+    "galaxy-tab-s10-fe-plus::128GB": {
+      "salePrice": 499.99,
+      "promoNote": "Best Buy Holiday Deal · Save $200"
+    },
+    "galaxy-tab-a11-plus::128GB": {
+      "salePrice": 199.99,
+      "promoNote": "Best Buy Holiday Deal · Dec 2026"
+    },
+    "galaxy-tab-a11-plus::256GB": {
+      "salePrice": 279.99,
+      "promoNote": "Best Buy Holiday Deal · Save $100"
+    },
+    "galaxy-buds4-pro": {
+      "salePrice": 209.99,
+      "promoNote": "Best Buy Holiday / Member Deal"
+    },
+    "galaxy-watch8-classic::46mm::Wi-Fi / BT": {
+      "salePrice": 349.99,
+      "promoNote": "Best Buy Holiday Deal · Save $150"
+    }
+  },
+  "variantOverrides": {}
+}

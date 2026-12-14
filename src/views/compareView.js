@@ -1,0 +1,253 @@
+import { MX_CATEGORIES } from '../data/catalog.js';
+import { COMPARE_ROW_LABELS, MODEL_COMPARE_SPECS } from '../data/sellingData.js';
+import { getNavIcon, getDeviceSilhouette } from '../components/icons.js';
+import { formatMoney } from '../services/bestbuy.js';
+import { getStockMeta, getBestBuyVariantUrl } from '../services/floorStore.js';
+
+export const COMPARE_PRESETS = [
+  { label: 'S26 vs S26+ vs Ultra', ids: ['galaxy-s26', 'galaxy-s26-plus', 'galaxy-s26-ultra'] },
+  { label: 'A36 vs A56 vs S26', ids: ['galaxy-a36-5g', 'galaxy-a56-5g', 'galaxy-s26'] },
+  { label: 'Flip8 vs Fold8 vs Ultra', ids: ['galaxy-z-flip8', 'galaxy-z-fold8', 'galaxy-s26-ultra'] },
+  { label: 'Tab A11+ vs FE vs S11', ids: ['galaxy-tab-a11-plus', 'galaxy-tab-s10-fe', 'galaxy-tab-s11'] },
+  { label: 'Buds4 vs Pro vs On', ids: ['galaxy-buds4', 'galaxy-buds4-pro', 'galaxy-buds-on'] },
+  { label: 'Watch9 vs Classic vs Ultra2', ids: ['galaxy-watch9', 'galaxy-watch8-classic', 'galaxy-watch-ultra2'] }
+];
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function getAllModelsGrouped() {
+  return MX_CATEGORIES.map((cat) => ({
+    catName: cat.name,
+    models: cat.classes.flatMap((cls) =>
+      (cls.models || []).map((m) => ({
+        id: m.id,
+        name: m.name,
+        classLabel: cls.shortLabel
+      }))
+    )
+  }));
+}
+
+export function renderCompareView({ compareIds, getResolvedModel, cfg, renderSubnav }) {
+  const items = compareIds.map((id) => getResolvedModel(id)).filter(Boolean);
+  const grouped = getAllModelsGrouped();
+
+  // Determine best spec row set (if all compared models share a category, use that category's tailored rows)
+  const uniqueCats = [...new Set(items.map((x) => x.category.id))];
+  const specRows =
+    uniqueCats.length === 1 && COMPARE_ROW_LABELS[uniqueCats[0]]
+      ? COMPARE_ROW_LABELS[uniqueCats[0]]
+      : [
+          { key: 'display', label: 'Display / Fit' },
+          { key: 'camera', label: 'Headline Feature' },
+          { key: 'power', label: 'Power & Audio' },
+          { key: 'build', label: 'Build & Rating' },
+          { key: 'ai', label: 'Ecosystem & AI' }
+        ];
+
+  function pickSpecValue(modelId, key) {
+    const sp = MODEL_COMPARE_SPECS[modelId] || {};
+    if (sp[key]) return sp[key];
+    // Graceful cross-category fallback when mixing categories
+    const fallbackMap = {
+      display: sp.display || sp.fit,
+      camera: sp.camera || sp.spen || sp.anc || sp.control,
+      power: sp.power || sp.audio || sp.battery,
+      build: sp.build || sp.durability || sp.health,
+      ai: sp.ai || sp.productivity || sp.connectivity
+    };
+    return fallbackMap[key] || '—';
+  }
+
+  return `
+    ${renderSubnav()}
+
+    <section class="photo-progress-card" aria-label="Side-by-Side Comparison Header">
+      <div class="photo-progress-top">
+        <div>
+          <h2 class="section-title" style="margin-bottom: 2px;">Side-by-Side Device Comparison</h2>
+          <p class="section-sub" style="margin: 0;">
+            Compare up to 3 Galaxy devices live on the floor—switch storage, sizes, Wi-Fi/LTE, and colors inside each column to show exact step-up value.
+          </p>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+          ${items.length < 3 ? `
+            <select class="oneui-input" id="compare-add-select" aria-label="Add a Galaxy model to compare" style="height: 40px; min-width: 210px; font-size: 0.8rem;">
+              <option value="">+ Add Galaxy Model (${items.length}/3)</option>
+              ${grouped.map((g) => `
+                <optgroup label="${escapeHtml(g.catName)}">
+                  ${g.models
+                    .filter((m) => !compareIds.includes(m.id))
+                    .map((m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)} (${escapeHtml(m.classLabel)})</option>`)
+                    .join('')}
+                </optgroup>
+              `).join('')}
+            </select>
+          ` : ''}
+          ${items.length > 0 ? `
+            <button type="button" class="secondary-pill-btn" data-compare-clear="true" style="min-height: 40px;">Clear All</button>
+          ` : ''}
+        </div>
+      </div>
+
+      <div class="quick-class-list" aria-label="Popular floor comparison presets">
+        ${COMPARE_PRESETS.map((preset) => `
+          <button
+            type="button"
+            class="quick-class-chip"
+            data-compare-preset="${escapeHtml(preset.ids.join(','))}"
+          >
+            <span>${escapeHtml(preset.label)}</span>
+          </button>
+        `).join('')}
+      </div>
+    </section>
+
+    ${items.length === 0 ? `
+      <div class="sys-card" style="text-align: center; padding: 40px 24px;">
+        <h3 class="category-card-title">Pick a preset above or tap "+ Compare" on any device</h3>
+        <p class="category-card-desc">Great for turning your Galaxy S Tablet toward a customer to show the step-up from A → S, Tab FE → Tab S, or Watch9 → Ultra2.</p>
+      </div>
+    ` : `
+      <section class="compare-grid cols-${items.length}" aria-label="Compared Devices">
+        ${items.map(({ cls, resolved }) => {
+          const v = resolved.variants || {};
+          const sel = resolved.selection;
+          const stockMeta = getStockMeta(resolved.stockStatus, cfg.storeId);
+          const bbyUrl = getBestBuyVariantUrl(resolved);
+
+          return `
+            <article
+              class="compare-col-card"
+              style="--tier-color: var(${cls.colorVar}); --tier-soft: var(${cls.softVar});"
+            >
+              <div class="tier-card-top">
+                <span class="tier-badge">${escapeHtml(cls.shortLabel)}</span>
+                <button
+                  type="button"
+                  class="floor-mini-btn"
+                  data-compare-remove="${escapeHtml(resolved.id)}"
+                  aria-label="Remove ${escapeHtml(resolved.name)} from comparison"
+                  style="min-height: 30px; padding: 0 9px;"
+                >
+                  Remove ×
+                </button>
+              </div>
+
+              <div class="compare-photo-stage ${resolved.imageUrl ? 'has-photo' : ''}">
+                ${resolved.colorHex ? `<span class="thumb-color-dot" style="--swatch-hex: ${escapeHtml(resolved.colorHex)};" aria-hidden="true"></span>` : ''}
+                ${resolved.imageUrl
+                  ? `<img src="${escapeHtml(resolved.imageUrl)}" alt="${escapeHtml(resolved.name)} ${escapeHtml(resolved.variantLabel)}" loading="lazy" />`
+                  : getDeviceSilhouette(cls.silhouette)}
+              </div>
+
+              <div>
+                <h3 class="compare-model-title">${escapeHtml(resolved.name)}</h3>
+                <div class="floor-model-variant">${escapeHtml(resolved.variantLabel)}</div>
+              </div>
+
+              <div class="bby-price-row">
+                <span class="bby-sale-price" style="font-size: 1.25rem;">${formatMoney(resolved.activePrice)}</span>
+                ${resolved.onSale && resolved.msrp
+                  ? `<span class="bby-reg-price">${formatMoney(resolved.msrp)}</span>
+                     <span class="bby-save-badge">Save ${formatMoney(resolved.savings)}</span>`
+                  : `<span style="font-size: 0.72rem; color: var(--text-tertiary); font-weight: 600;">MSRP</span>`}
+              </div>
+
+              ${resolved.promoNote ? `
+                <div class="promo-note-pill">
+                  ${getNavIcon('tag')}
+                  <span>${escapeHtml(resolved.promoNote)}</span>
+                </div>
+              ` : ''}
+
+              <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">
+                <button
+                  type="button"
+                  class="stock-cycle-btn ${stockMeta.badgeClass}"
+                  data-cycle-model="${escapeHtml(resolved.id)}"
+                >
+                  ${resolved.stockStatus === 'in_stock' ? getNavIcon('check') : ''}
+                  <span>${escapeHtml(stockMeta.label)}</span>
+                </button>
+              </div>
+
+              <div class="variant-panel">
+                ${v.sizes?.length ? `
+                  <div class="variant-pill-row">
+                    ${v.sizes.map((sz) => `
+                      <button type="button" class="variant-opt-btn ${sel.size === sz.label ? 'is-active' : ''}" data-var-model="${escapeHtml(resolved.id)}" data-var-field="size" data-var-value="${escapeHtml(sz.label)}">${escapeHtml(sz.label)}</button>
+                    `).join('')}
+                  </div>
+                ` : ''}
+                ${v.connectivity?.length ? `
+                  <div class="variant-pill-row">
+                    ${v.connectivity.map((cn) => `
+                      <button type="button" class="variant-opt-btn ${sel.connectivity === cn.label ? 'is-active' : ''}" data-var-model="${escapeHtml(resolved.id)}" data-var-field="connectivity" data-var-value="${escapeHtml(cn.label)}">${escapeHtml(cn.label)}</button>
+                    `).join('')}
+                  </div>
+                ` : ''}
+                ${v.storage?.length ? `
+                  <div class="variant-pill-row">
+                    ${v.storage.map((st) => `
+                      <button type="button" class="variant-opt-btn ${sel.storage === st.label ? 'is-active' : ''}" data-var-model="${escapeHtml(resolved.id)}" data-var-field="storage" data-var-value="${escapeHtml(st.label)}">${escapeHtml(st.label)}</button>
+                    `).join('')}
+                  </div>
+                ` : ''}
+                ${v.colors?.length ? `
+                  <div class="swatch-row">
+                    ${v.colors.map((col) => `
+                      <button
+                        type="button"
+                        class="color-swatch-btn ${sel.color === col.name ? 'is-active' : ''}"
+                        data-var-model="${escapeHtml(resolved.id)}"
+                        data-var-field="color"
+                        data-var-value="${escapeHtml(col.name)}"
+                        title="${escapeHtml(col.name)}"
+                        aria-label="${escapeHtml(col.name)}"
+                      >
+                        <span class="color-swatch-dot" style="--swatch-hex: ${escapeHtml(col.hex)};"></span>
+                      </button>
+                    `).join('')}
+                  </div>
+                ` : ''}
+              </div>
+
+              <dl class="compare-spec-list">
+                ${specRows.map((row) => `
+                  <div class="compare-spec-item">
+                    <dt>${escapeHtml(row.label)}</dt>
+                    <dd>${escapeHtml(pickSpecValue(resolved.id, row.key))}</dd>
+                  </div>
+                `).join('')}
+              </dl>
+
+              <div class="floor-action-bar" style="margin-top: auto;">
+                <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                  <button type="button" class="floor-mini-btn" data-basket-add-model="${escapeHtml(resolved.id)}">
+                    <span>+ Basket</span>
+                  </button>
+                  <button type="button" class="floor-mini-btn" data-edit-model="${escapeHtml(resolved.id)}">
+                    ${getNavIcon('edit')}
+                    <span>Edit</span>
+                  </button>
+                </div>
+                <a class="floor-mini-btn" href="${escapeHtml(bbyUrl)}" target="_blank" rel="noopener noreferrer" style="color: var(--accent-primary);">
+                  <span>BestBuy.com</span>
+                  ${getNavIcon('external')}
+                </a>
+              </div>
+            </article>
+          `;
+        }).join('')}
+      </section>
+    `}
+  `;
+}

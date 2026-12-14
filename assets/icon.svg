@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="48" fill="#0B1328"/>
+  <rect x="0" y="0" width="512" height="16" fill="#1428A0"/>
+  <rect x="0" y="496" width="512" height="16" fill="#FFF200"/>
+  <text x="256" y="232" text-anchor="middle" fill="#FFFFFF" font-family="Arial Black, Segoe UI, sans-serif" font-weight="900" font-size="78" letter-spacing="8">SAMSUNG</text>
+  <rect x="86" y="268" width="340" height="3" fill="#0046BE"/>
+  <text x="256" y="340" text-anchor="middle" fill="#FFF200" font-family="Segoe UI, Arial, sans-serif" font-weight="800" font-size="44" letter-spacing="10">MX · #268</text>
+</svg>
