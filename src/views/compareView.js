@@ -2,7 +2,7 @@ import { MX_CATEGORIES } from '../data/catalog.js';
 import { COMPARE_ROW_LABELS, MODEL_COMPARE_SPECS } from '../data/sellingData.js';
 import { getNavIcon, getDeviceSilhouette } from '../components/icons.js';
 import { formatMoney } from '../services/bestbuy.js';
-import { getStockMeta, getBestBuyVariantUrl } from '../services/floorStore.js';
+import { getStockMeta, getBestBuyVariantUrl, formatMonthly } from '../services/floorStore.js';
 
 export const COMPARE_PRESETS = [
   { label: 'S26 vs S26+ vs Ultra', ids: ['galaxy-s26', 'galaxy-s26-plus', 'galaxy-s26-ultra'] },
@@ -163,7 +163,26 @@ export function renderCompareView({ compareIds, getResolvedModel, cfg, renderSub
                   : `<span style="font-size: 0.72rem; color: var(--text-tertiary); font-weight: 600;">MSRP</span>`}
               </div>
 
-              ${resolved.promoNote ? `
+              <div class="finance-24-pill">
+                <strong>${formatMonthly(resolved.monthly24)}</strong>
+                <span>for 24 mos</span>
+                <span class="finance-apr-tag">0% APR</span>
+              </div>
+
+              ${resolved.isCarrierPlan && resolved.carrierMeta ? `
+                <div class="carrier-promo-card is-${escapeHtml(resolved.carrierMeta.code)}">
+                  <div class="carrier-promo-top">
+                    <span class="carrier-badge is-${escapeHtml(resolved.carrierMeta.code)}">${escapeHtml(resolved.carrierMeta.label)} ${resolved.carrierTermMonths}-Mo</span>
+                    <span class="carrier-monthly-val">${formatMonthly(resolved.carrierMonthly)}</span>
+                  </div>
+                  ${resolved.carrierMaxTradeIn > 0 ? `
+                    <div class="carrier-trade-line">As low as ${formatMonthly(resolved.carrierAfterTradeMonthly)} w/ up to ${formatMoney(resolved.carrierMaxTradeIn)} trade-in</div>
+                  ` : ''}
+                  <div class="carrier-plan-note">${escapeHtml(resolved.carrierMeta.promoSummary)}</div>
+                </div>
+              ` : ''}
+
+              ${resolved.promoNote && (!resolved.isCarrierPlan || resolved.promoNote !== resolved.carrierMeta?.promoSummary) ? `
                 <div class="promo-note-pill">
                   ${getNavIcon('tag')}
                   <span>${escapeHtml(resolved.promoNote)}</span>
@@ -182,6 +201,16 @@ export function renderCompareView({ compareIds, getResolvedModel, cfg, renderSub
               </div>
 
               <div class="variant-panel">
+                ${v.carriers?.length ? `
+                  <div class="variant-pill-row" role="group" aria-label="${escapeHtml(resolved.name)} Carrier">
+                    ${v.carriers.map((cr) => `
+                      <button type="button" class="variant-opt-btn carrier-btn is-${escapeHtml(cr.code)} ${sel.carrier === cr.label ? 'is-active' : ''}" data-var-model="${escapeHtml(resolved.id)}" data-var-field="carrier" data-var-value="${escapeHtml(cr.label)}">
+                        <span class="carrier-dot is-${escapeHtml(cr.code)}" aria-hidden="true"></span>
+                        <span>${escapeHtml(cr.label)}</span>
+                      </button>
+                    `).join('')}
+                  </div>
+                ` : ''}
                 ${v.sizes?.length ? `
                   <div class="variant-pill-row">
                     ${v.sizes.map((sz) => `

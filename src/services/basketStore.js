@@ -254,8 +254,8 @@ function getMxCategoriesInBasket() {
 
 function autoEnableEligibleBundles() {
   const cats = getMxCategoriesInBasket();
-  // Auto-suggest Buds/Watch bundle once both qualifying categories enter the basket
-  if ((cats.has('phones') || cats.has('tablets')) && cats.has('earbuds')) {
+  // Auto-suggest Buds/Watch/Ring bundle once qualifying categories enter the basket
+  if ((cats.has('phones') || cats.has('tablets') || cats.has('galaxybooks')) && cats.has('earbuds')) {
     if (!basketState.offers['bundle-buds']?.userTouched) {
       basketState.offers['bundle-buds'] = {
         ...basketState.offers['bundle-buds'],
@@ -263,7 +263,7 @@ function autoEnableEligibleBundles() {
       };
     }
   }
-  if ((cats.has('phones') || cats.has('tablets')) && cats.has('smartwatches')) {
+  if ((cats.has('phones') || cats.has('tablets') || cats.has('galaxybooks')) && (cats.has('smartwatches') || cats.has('ring'))) {
     if (!basketState.offers['bundle-watch']?.userTouched) {
       basketState.offers['bundle-watch'] = {
         ...basketState.offers['bundle-watch'],
@@ -330,6 +330,13 @@ export function calculateBasketSummary(resolveByModelAndSelection) {
         unitSave,
         lineTotal: +(unitSale * qty).toFixed(2),
         lineSave: +(unitSave * qty).toFixed(2),
+        monthly24: +((unitSale * qty) / 24).toFixed(2),
+        isCarrierPlan: Boolean(resolved.isCarrierPlan),
+        carrierLabel: resolved.selection?.carrier || null,
+        carrierCode: resolved.carrierMeta?.code || null,
+        carrierTermMonths: resolved.carrierTermMonths || 36,
+        carrierMonthly: resolved.isCarrierPlan ? +((unitSale * qty) / (resolved.carrierTermMonths || 36)).toFixed(2) : null,
+        carrierMaxTradeIn: resolved.carrierMaxTradeIn || 0,
         promoNote: resolved.promoNote,
         sku: resolved.sku,
         stockStatus: resolved.stockStatus,
@@ -365,6 +372,13 @@ export function calculateBasketSummary(resolveByModelAndSelection) {
         unitSave,
         lineTotal: +(unitSale * qty).toFixed(2),
         lineSave: +(unitSave * qty).toFixed(2),
+        monthly24: +((unitSale * qty) / 24).toFixed(2),
+        isCarrierPlan: false,
+        carrierLabel: null,
+        carrierCode: null,
+        carrierTermMonths: null,
+        carrierMonthly: null,
+        carrierMaxTradeIn: 0,
         promoNote: acc.promoNote,
         sku: '',
         stockStatus: null
@@ -461,6 +475,9 @@ export function buildBasketTextQuote(summary, storeId = '268') {
       ? `Trade-In Credit${b.tradeInLabel ? ` (${b.tradeInLabel})` : ''}: -$${summary.tradeInAmount.toFixed(2)}`
       : null,
     `ESTIMATED OUT-THE-DOOR TOTAL: $${summary.grandTotal.toFixed(2)}`,
+    summary.grandTotal > 0
+      ? `24-Month 0% APR Est: $${summary.monthly24.toFixed(2)}/mo`
+      : null,
     summary.totalSavings > 0
       ? `TOTAL CUSTOMER SAVINGS: $${summary.totalSavings.toFixed(2)} (${summary.effectiveSavingsPct}% off retail)`
       : null

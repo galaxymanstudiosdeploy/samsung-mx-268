@@ -85,8 +85,8 @@ button:focus-visible {
 
 .bby-mini-tag {
   display: inline-block;
-  padding: 1px 5px;
-  border-radius: 2px;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
   background: var(--bby-yellow);
   color: var(--bby-ink);
   font-size: 0.62rem;
@@ -131,26 +131,31 @@ button:focus-visible {
 }
 
 .rail-btn {
-  min-height: 40px;
+  min-height: 42px;
   border: 1px solid transparent;
   background: transparent;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   color: var(--text-secondary);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 10px;
+  padding: 0 12px;
   font-size: 0.84rem;
   font-weight: 600;
   transition: background-color var(--dur-fast) var(--ease-oneui),
     color var(--dur-fast) var(--ease-oneui),
     border-color var(--dur-fast) var(--ease-oneui),
+    box-shadow var(--dur-fast) var(--ease-oneui),
     transform var(--dur-fast) var(--ease-oneui);
 }
 
 .rail-btn:hover {
-  background: var(--bg-surface-subtle);
+  background: rgba(255, 255, 255, 0.56);
   color: var(--text-primary);
+}
+
+[data-theme='dark'] .rail-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .rail-btn:active {
@@ -158,14 +163,17 @@ button:focus-visible {
 }
 
 .rail-btn.is-active {
-  background: var(--accent-primary-soft);
-  border-color: rgba(20, 40, 160, 0.22);
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.16) 0%, rgba(255, 255, 255, 0.78) 100%);
+  border-color: rgba(26, 86, 219, 0.28);
   color: var(--accent-primary);
-  box-shadow: var(--shadow-sm);
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(26, 86, 219, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.92);
 }
 
 [data-theme='dark'] .rail-btn.is-active {
-  border-color: rgba(75, 139, 255, 0.34);
+  background: linear-gradient(135deg, rgba(91, 155, 255, 0.24) 0%, rgba(255, 255, 255, 0.08) 100%);
+  border-color: rgba(147, 197, 253, 0.34);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
 .rail-section-label {
@@ -359,31 +367,44 @@ button:focus-visible {
   }
 }
 
-/* ---------- Executive Co-Branded Hero Banner (70% Samsung / 30% Best Buy) ---------- */
+/* ---------- One UI 9.5 Frosted-Sapphire Co-Branded Hero (70% Samsung / 30% Best Buy) ---------- */
 .hero-banner {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(128deg, #070D1D 0%, #0F1D44 52%, #1428A0 100%);
+  background: linear-gradient(132deg, rgba(16, 44, 152, 0.82) 0%, rgba(29, 78, 216, 0.72) 56%, rgba(56, 130, 246, 0.66) 100%);
+  backdrop-filter: blur(30px) saturate(190%);
+  -webkit-backdrop-filter: blur(30px) saturate(190%);
   color: #FFFFFF;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-bottom: 4px solid var(--bby-yellow);
+  border: 1px solid rgba(255, 255, 255, 0.42);
   border-radius: var(--radius-panel);
-  padding: clamp(20px, 2.8vw, 30px);
+  padding: clamp(22px, 3vw, 32px);
   margin-bottom: var(--space-6);
-  box-shadow: var(--shadow-lg);
+  box-shadow:
+    0 24px 56px rgba(20, 48, 136, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.52),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14);
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
 }
 
+[data-theme='dark'] .hero-banner {
+  background: linear-gradient(132deg, rgba(15, 34, 98, 0.84) 0%, rgba(26, 62, 168, 0.68) 58%, rgba(37, 99, 235, 0.56) 100%);
+  border-color: rgba(147, 197, 253, 0.28);
+  box-shadow:
+    0 26px 60px rgba(0, 0, 0, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
 .hero-banner::after {
   content: '';
   position: absolute;
-  top: 0;
-  right: 0;
-  width: 340px;
-  height: 100%;
-  background: linear-gradient(135deg, rgba(0, 70, 190, 0) 0%, rgba(0, 70, 190, 0.34) 100%);
+  top: -40%;
+  right: -8%;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.24) 0%, rgba(147, 197, 253, 0.12) 45%, transparent 72%);
   pointer-events: none;
 }
 
@@ -402,35 +423,36 @@ button:focus-visible {
   gap: 14px;
   padding-bottom: 14px;
   margin-bottom: 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
   color: #FFFFFF;
 }
 
 .cobrand-sep {
   width: 1px;
   height: 22px;
-  background: rgba(255, 255, 255, 0.32);
+  background: rgba(255, 255, 255, 0.36);
 }
 
 .cobrand-store-chip {
-  padding: 3px 9px;
-  border-radius: var(--radius-sm);
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
   background: var(--bby-yellow);
   color: var(--bby-ink);
   font-size: 0.68rem;
   font-weight: 900;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
 }
 
 .hero-eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 4px 10px;
-  border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.12);
-  color: #E2ECFF;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.18);
+  color: #F0F6FF;
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -450,7 +472,7 @@ button:focus-visible {
 
 .hero-sub {
   margin: 0;
-  color: rgba(235, 242, 255, 0.84);
+  color: rgba(240, 247, 255, 0.9);
   font-size: var(--text-sm);
   max-width: 60ch;
 }
@@ -459,21 +481,26 @@ button:focus-visible {
   background: var(--bby-yellow);
   color: var(--bby-ink);
   font-weight: 800;
+  border-radius: var(--radius-pill);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.16);
 }
 
 .hero-banner .primary-pill-btn:hover {
-  background: #FFE500;
+  background: #FFF04A;
 }
 
 .hero-banner .secondary-pill-btn {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-color: rgba(255, 255, 255, 0.34);
+  border-radius: var(--radius-pill);
   color: #FFFFFF;
 }
 
 .hero-banner .secondary-pill-btn:hover {
-  background: rgba(255, 255, 255, 0.18);
-  border-color: var(--bby-yellow);
+  background: rgba(255, 255, 255, 0.26);
+  border-color: rgba(255, 255, 255, 0.65);
   color: #FFFFFF;
 }
 
@@ -487,14 +514,16 @@ button:focus-visible {
 }
 
 .hero-stat {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-top: 2px solid var(--bby-yellow);
-  border-radius: var(--radius-md);
-  padding: 12px 16px;
-  min-width: 102px;
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: var(--radius-lg);
+  padding: 14px 18px;
+  min-width: 108px;
   display: flex;
   flex-direction: column;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.44), 0 8px 22px rgba(10, 24, 72, 0.14);
 }
 
 .hero-stat-num {
@@ -566,10 +595,10 @@ button:focus-visible {
 }
 
 .filter-pill.is-active {
-  background: var(--accent-primary);
-  border-color: var(--accent-primary);
+  background: linear-gradient(135deg, #2563EB 0%, #1428A0 100%);
+  border-color: rgba(255, 255, 255, 0.35);
   color: var(--text-on-accent);
-  box-shadow: 0 6px 16px rgba(3, 129, 254, 0.25);
+  box-shadow: 0 8px 20px rgba(26, 86, 219, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
 /* ---------- Hub Category Cards ---------- */
@@ -618,18 +647,38 @@ button:focus-visible {
 .category-icon-box {
   width: 50px;
   height: 50px;
-  border-radius: var(--radius-md);
-  background: var(--samsung-midnight);
-  border-bottom: 2px solid var(--bby-blue);
+  border-radius: 17px;
+  background: linear-gradient(145deg, #2563EB 0%, #1428A0 100%);
   color: #FFFFFF;
   display: grid;
   place-items: center;
   flex-shrink: 0;
+  box-shadow: 0 8px 18px rgba(26, 86, 219, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 
-[data-theme='dark'] .category-icon-box {
-  background: #1B2742;
-  border-bottom-color: var(--bby-yellow);
+.category-icon-box[data-cat-icon='phones'] {
+  background: linear-gradient(145deg, #3B82F6 0%, #1D4ED8 100%);
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.category-icon-box[data-cat-icon='tablets'] {
+  background: linear-gradient(145deg, #0EA5E9 0%, #0369A1 100%);
+  box-shadow: 0 8px 18px rgba(14, 165, 233, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.category-icon-box[data-cat-icon='galaxybooks'] {
+  background: linear-gradient(145deg, #6366F1 0%, #3730A3 100%);
+  box-shadow: 0 8px 18px rgba(99, 102, 241, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.category-icon-box[data-cat-icon='earbuds'] {
+  background: linear-gradient(145deg, #8B5CF6 0%, #6D28D9 100%);
+  box-shadow: 0 8px 18px rgba(139, 92, 246, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.category-icon-box[data-cat-icon='smartwatches'] {
+  background: linear-gradient(145deg, #14B8A6 0%, #0F766E 100%);
+  box-shadow: 0 8px 18px rgba(20, 184, 166, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.category-icon-box[data-cat-icon='ring'] {
+  background: linear-gradient(145deg, #06B6D4 0%, #1E40AF 100%);
+  box-shadow: 0 8px 18px rgba(6, 182, 212, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 
 .category-card-title {
@@ -673,9 +722,9 @@ button:focus-visible {
 }
 
 .quick-class-chip {
-  min-height: 40px;
+  min-height: 38px;
   padding: 6px 14px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   border: 1px solid var(--border-subtle);
   background: var(--bg-surface-subtle);
   color: var(--text-primary);
@@ -684,9 +733,14 @@ button:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
   transition: transform var(--dur-fast) var(--ease-oneui),
     border-color var(--dur-fast) var(--ease-oneui),
     background-color var(--dur-fast) var(--ease-oneui);
+}
+
+[data-theme='dark'] .quick-class-chip {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .quick-class-chip:hover {
@@ -872,13 +926,14 @@ button:focus-visible {
 .inspector-close-btn {
   width: 38px;
   height: 38px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   border: 1px solid var(--border-subtle);
   background: var(--bg-surface-subtle);
   color: var(--text-primary);
   display: grid;
   place-items: center;
   flex-shrink: 0;
+  box-shadow: var(--shadow-sm);
 }
 
 .inspector-body {
@@ -1339,8 +1394,8 @@ button:focus-visible {
 }
 
 .bby-save-badge {
-  padding: 2px 7px;
-  border-radius: var(--radius-sm);
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
   background: var(--bby-yellow);
   color: var(--bby-ink);
   font-size: 0.7rem;
@@ -1373,6 +1428,8 @@ button:focus-visible {
   background: transparent;
   border: none;
   padding: 4px 0;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .bby-link-btn:hover {
@@ -2555,19 +2612,9 @@ button:focus-visible {
     box-shadow var(--dur-fast) var(--ease-oneui);
 }
 
-.deal-spot-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 5px;
-  background: var(--deal-grad, var(--galaxy-ai-grad));
-}
-
 .deal-spot-card:hover {
   transform: translateY(-3px);
-  border-color: var(--accent-primary);
+  border-color: rgba(26, 86, 219, 0.36);
   box-shadow: var(--shadow-lg);
 }
 
@@ -2582,21 +2629,22 @@ button:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
-  border-radius: var(--radius-sm);
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
   background: var(--bby-yellow);
   color: var(--bby-ink);
-  border: 1px solid rgba(10, 18, 32, 0.18);
-  font-size: 0.74rem;
+  border: 1px solid rgba(10, 18, 32, 0.12);
+  font-size: 0.72rem;
   font-weight: 900;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
+  box-shadow: 0 4px 10px rgba(242, 211, 0, 0.25);
 }
 
 .deal-pct-badge {
-  padding: 4px 8px;
-  border-radius: var(--radius-sm);
-  background: var(--samsung-navy);
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, #2563EB 0%, #1428A0 100%);
   color: #FFFFFF;
   font-size: 0.7rem;
   font-weight: 800;
@@ -2605,7 +2653,7 @@ button:focus-visible {
 }
 
 [data-theme='dark'] .deal-pct-badge {
-  background: var(--bby-blue);
+  background: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%);
 }
 
 .deal-spot-body {
@@ -2617,8 +2665,8 @@ button:focus-visible {
 .deal-spot-photo {
   width: 84px;
   height: 84px;
-  border-radius: var(--radius-md);
-  background: var(--bg-surface-subtle);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.76);
   border: 1px solid var(--border-subtle);
   color: var(--tier-color, var(--accent-primary));
   display: grid;
@@ -2626,10 +2674,11 @@ button:focus-visible {
   padding: 7px;
   flex-shrink: 0;
   overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 .deal-spot-photo.has-photo {
-  background: #FFFFFF;
+  background: rgba(255, 255, 255, 0.94);
 }
 
 .deal-spot-photo img {
@@ -3001,4 +3050,199 @@ button:focus-visible {
   font-size: 0.76rem;
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================================
+   24-Month 0% APR Financing & Carrier (AT&T / Verizon) Controls
+   ============================================================================ */
+.finance-24-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: var(--radius-pill);
+  background: rgba(20, 40, 160, 0.08);
+  border: 1px solid rgba(20, 40, 160, 0.16);
+  color: var(--accent-primary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.finance-24-pill strong {
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.finance-24-pill .finance-apr-tag {
+  font-size: 0.65rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent-primary);
+}
+
+[data-theme='dark'] .finance-24-pill {
+  background: rgba(110, 168, 254, 0.14);
+  border-color: rgba(110, 168, 254, 0.28);
+  color: #93C5FD;
+}
+
+[data-theme='dark'] .finance-24-pill strong {
+  color: #F4F7FC;
+}
+
+[data-theme='dark'] .finance-24-pill .finance-apr-tag {
+  color: #93C5FD;
+}
+
+.deal-spot-finance {
+  margin-top: 3px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-theme='dark'] .deal-spot-finance {
+  color: #93C5FD;
+}
+
+/* Carrier Selector Pills (Unlocked / AT&T / Verizon) */
+.carrier-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.carrier-dot.is-unlocked { background: #1428A0; }
+.carrier-dot.is-att { background: #00A8E0; }
+.carrier-dot.is-verizon { background: #CD040B; }
+
+[data-theme='dark'] .carrier-dot.is-unlocked { background: #6EA8FE; }
+[data-theme='dark'] .carrier-dot.is-att { background: #38BDF8; }
+[data-theme='dark'] .carrier-dot.is-verizon { background: #F87171; }
+
+.variant-opt-btn.carrier-btn,
+.size-pill.carrier-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.variant-opt-btn.carrier-btn.is-att.is-active,
+.size-pill.carrier-pill.is-att.is-active {
+  background: #0077B6;
+  border-color: #0077B6;
+  color: #FFFFFF;
+}
+
+.variant-opt-btn.carrier-btn.is-verizon.is-active,
+.size-pill.carrier-pill.is-verizon.is-active {
+  background: #B91C1C;
+  border-color: #B91C1C;
+  color: #FFFFFF;
+}
+
+[data-theme='dark'] .variant-opt-btn.carrier-btn.is-att.is-active,
+[data-theme='dark'] .size-pill.carrier-pill.is-att.is-active {
+  background: #0EA5E9;
+  border-color: #38BDF8;
+  color: #07090E;
+}
+
+[data-theme='dark'] .variant-opt-btn.carrier-btn.is-verizon.is-active,
+[data-theme='dark'] .size-pill.carrier-pill.is-verizon.is-active {
+  background: #EF4444;
+  border-color: #F87171;
+  color: #FFFFFF;
+}
+
+.variant-opt-btn.carrier-btn.is-active .carrier-dot,
+.size-pill.carrier-pill.is-active .carrier-dot {
+  background: currentColor;
+}
+
+/* Carrier 36-Mo Installment & Promo Callout Card */
+.carrier-promo-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 9px 11px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-subtle);
+  font-size: 0.74rem;
+  line-height: 1.35;
+}
+
+.carrier-promo-card.is-att {
+  border-color: rgba(0, 168, 224, 0.35);
+  background: rgba(0, 168, 224, 0.08);
+}
+
+.carrier-promo-card.is-verizon {
+  border-color: rgba(205, 4, 11, 0.32);
+  background: rgba(205, 4, 11, 0.07);
+}
+
+[data-theme='dark'] .carrier-promo-card.is-att {
+  border-color: rgba(56, 189, 248, 0.36);
+  background: rgba(14, 165, 233, 0.14);
+}
+
+[data-theme='dark'] .carrier-promo-card.is-verizon {
+  border-color: rgba(248, 113, 113, 0.36);
+  background: rgba(239, 68, 68, 0.14);
+}
+
+.carrier-promo-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.carrier-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: var(--radius-xs);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #FFFFFF;
+}
+
+.carrier-badge.is-att { background: #0077B6; }
+.carrier-badge.is-verizon { background: #B91C1C; }
+
+.carrier-monthly-val {
+  font-weight: 800;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.carrier-trade-line {
+  font-size: 0.73rem;
+  font-weight: 700;
+  color: #059669;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-theme='dark'] .carrier-trade-line {
+  color: #34D399;
+}
+
+.carrier-plan-note {
+  font-size: 0.69rem;
+  color: var(--text-secondary);
 }

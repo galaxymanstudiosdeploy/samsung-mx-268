@@ -40,6 +40,7 @@ import {
   getResolvedModelsForClass,
   resolveModelVariant,
   getStockMeta,
+  formatMonthly,
   getBestBuyVariantUrl,
   saveTierPricing,
   saveQuickFloorEdit,
@@ -88,6 +89,7 @@ const state = {
     'watch-classic': '46mm',
     'watch-ultra2': '47mm'
   },
+  selectedCarriers: {},
   modelSelections: {},
   theme: loadSavedTheme(),
   bbySlots: {},
@@ -519,6 +521,7 @@ function countTotalVariants() {
       for (const m of cls.models || []) {
         const v = m.variants || {};
         count +=
+          Math.max(1, v.carriers?.length || 0) *
           Math.max(1, v.storage?.length || 0) *
           Math.max(1, v.sizes?.length || 0) *
           Math.max(1, v.connectivity?.length || 0) *
@@ -696,6 +699,7 @@ function renderHubSpotlightDeals(sheetMeta) {
                     <span class="deal-spot-sale">${formatMoney(resolved.activePrice)}</span>
                     <span class="deal-spot-msrp">${formatMoney(resolved.msrp)}</span>
                   </div>
+                  <div class="deal-spot-finance">${formatMonthly(resolved.monthly24)} · 24 mo 0% APR</div>
                 </div>
               </div>
 
@@ -796,7 +800,7 @@ function renderHubView() {
         <article class="category-card">
           <div class="category-card-head">
             <div style="display: flex; gap: 14px; align-items: flex-start; min-width: 0;">
-              <div class="category-icon-box">${getNavIcon(cat.icon)}</div>
+              <div class="category-icon-box" data-cat-icon="${escapeHtml(cat.id)}">${getNavIcon(cat.icon)}</div>
               <div style="min-width: 0;">
                 <h4 class="category-card-title">${cat.name}</h4>
                 <p class="category-card-desc">${cat.description}</p>
@@ -834,14 +838,17 @@ function renderHubView() {
 
 function modelHasAnySale(model, cls) {
   const v = model.variants || {};
+  const carriers = v.carriers?.length ? v.carriers.map((c) => c.label) : [null];
   const storages = v.storage?.length ? v.storage.map((s) => s.label) : [null];
   const sizes = v.sizes?.length ? v.sizes.map((s) => s.label) : [null];
   const conns = v.connectivity?.length ? v.connectivity.map((c) => c.label) : [null];
-  for (const size of sizes) {
-    for (const storage of storages) {
-      for (const connectivity of conns) {
-        const res = resolveModelVariant(model, { size, storage, connectivity }, cls.sizes ? size : null);
-        if (res.onSale) return true;
+  for (const carrier of carriers) {
+    for (const size of sizes) {
+      for (const storage of storages) {
+        for (const connectivity of conns) {
+          const res = resolveModelVariant(model, { carrier, size, storage, connectivity }, cls.sizes ? size : null);
+          if (res.onSale) return true;
+        }
       }
     }
   }
@@ -944,12 +951,30 @@ function renderPriceBoardView() {
                     ${escapeHtml(resolved.tierLabel)} · MSRP ${formatMoney(resolved.msrp)}
                     ${resolved.onSale ? ` · <strong style="color: #DC2626;">Save ${formatMoney(resolved.savings)}</strong>` : ''}
                   </div>
+                  <div style="font-size: 0.7rem; font-weight: 700; color: var(--accent-primary); font-variant-numeric: tabular-nums; margin-top: 2px;">
+                    24-mo 0%: ${formatMonthly(resolved.monthly24)}${resolved.isCarrierPlan && resolved.carrierMonthly ? ` · ${escapeHtml(sel.carrier)} 36-mo: ${formatMonthly(resolved.carrierMonthly)}` : ''}
+                  </div>
                 </div>
                 <span class="tier-badge">${escapeHtml(cls.code)}</span>
               </div>
 
-              ${(v.sizes?.length || v.connectivity?.length || v.storage?.length) ? `
+              ${(v.carriers?.length || v.sizes?.length || v.connectivity?.length || v.storage?.length) ? `
                 <div class="variant-pill-row">
+                  ${(v.carriers || []).map((cr) => {
+                    const test = resolveModelVariant(model, { ...sel, carrier: cr.label }, sel.size);
+                    return `
+                      <button
+                        type="button"
+                        class="variant-opt-btn carrier-btn is-${escapeHtml(cr.code)} ${sel.carrier === cr.label ? 'is-active' : ''}"
+                        data-var-model="${escapeHtml(model.id)}"
+                        data-var-field="carrier"
+                        data-var-value="${escapeHtml(cr.label)}"
+                      >
+                        <span class="carrier-dot is-${escapeHtml(cr.code)}" aria-hidden="true"></span>
+                        <span>${escapeHtml(cr.label)}</span>${test.onSale ? '<span class="tier-sale-dot" title="On Sale"></span>' : ''}
+                      </button>
+                    `;
+                  }).join('')}
                   ${(v.sizes || []).map((sz) => {
                     const test = resolveModelVariant(model, { ...sel, size: sz.label }, sz.label);
                     return `
@@ -1273,12 +1298,19 @@ function renderTierCardSummaryStrip(cls, resolvedModels, cfg) {
     .map((m) => m.activePrice)
     .filter((v) => typeof v === 'number' && v > 0);
   const minPrice = prices.length ? Math.min(...prices) : null;
+  const minMonthly24 = minPrice !== null ? +(minPrice / 24).toFixed(2) : null;
   const inStockCount = resolvedModels.filter((m) => m.stockStatus === 'in_stock').length;
   const hasPromo = (cls.models || []).some((m) => modelHasAnySale(m, cls));
+  const activeCarrier = resolvedModels[0]?.isCarrierPlan ? resolvedModels[0].carrierMeta : null;
+  const minCarrierMonthly = activeCarrier && minPrice !== null
+    ? +(minPrice / (activeCarrier.termMonths || 36)).toFixed(2)
+    : null;
 
   return `
     <div class="tier-live-strip">
       ${minPrice ? `<span class="live-price-pill">From ${formatMoney(minPrice)}</span>` : ''}
+      ${minMonthly24 ? `<span class="finance-24-pill"><strong>${formatMonthly(minMonthly24)}</strong><span>· 24 mo 0%</span></span>` : ''}
+      ${activeCarrier && minCarrierMonthly ? `<span class="carrier-badge is-${escapeHtml(activeCarrier.code)}">${escapeHtml(activeCarrier.label)} from ${formatMonthly(minCarrierMonthly)}/36m</span>` : ''}
       <span class="stock-pill neutral">${resolvedModels.length} ${resolvedModels.length === 1 ? 'Model' : 'Models'}</span>
       ${inStockCount > 0 ? `<span class="stock-pill in-stock">${inStockCount} In Stock · #${escapeHtml(cfg.storeId)}</span>` : ''}
       ${hasPromo ? `<span class="bby-save-badge">On Sale</span>` : ''}
@@ -1365,6 +1397,25 @@ function renderCategoryView(cat) {
                     ${sz.label}
                   </button>
                 `).join('')}
+              </div>
+            ` : ''}
+
+            ${cls.models?.[0]?.variants?.carriers?.length ? `
+              <div class="size-pill-group" aria-label="Available carriers">
+                ${cls.models[0].variants.carriers.map((cr) => {
+                  const activeCarrierLabel = state.selectedCarriers[cls.id] || resolvedModels[0]?.selection?.carrier || 'Unlocked';
+                  return `
+                    <button
+                      class="size-pill carrier-pill is-${escapeHtml(cr.code)} ${activeCarrierLabel === cr.label ? 'is-active' : ''}"
+                      type="button"
+                      data-carrier-class="${cls.id}"
+                      data-carrier-value="${escapeHtml(cr.label)}"
+                    >
+                      <span class="carrier-dot is-${escapeHtml(cr.code)}" aria-hidden="true"></span>
+                      <span>${escapeHtml(cr.label)}</span>
+                    </button>
+                  `;
+                }).join('')}
               </div>
             ` : ''}
 
@@ -1506,6 +1557,32 @@ function renderVariantControls(m) {
   const v = m.variants || {};
   const sel = m.selection || {};
   const rows = [];
+
+  if (v.carriers && v.carriers.length > 0) {
+    rows.push(`
+      <div class="variant-row">
+        <div class="variant-row-head">
+          <span>Carrier</span>
+          <span class="variant-row-val">${escapeHtml(sel.carrier)}</span>
+        </div>
+        <div class="variant-pill-row" role="group" aria-label="${escapeHtml(m.name)} Carrier">
+          ${v.carriers.map((cr) => `
+            <button
+              type="button"
+              class="variant-opt-btn carrier-btn is-${escapeHtml(cr.code)} ${sel.carrier === cr.label ? 'is-active' : ''}"
+              data-var-model="${escapeHtml(m.id)}"
+              data-var-field="carrier"
+              data-var-value="${escapeHtml(cr.label)}"
+              aria-pressed="${sel.carrier === cr.label}"
+            >
+              <span class="carrier-dot is-${escapeHtml(cr.code)}" aria-hidden="true"></span>
+              <span>${escapeHtml(cr.label)}</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `);
+  }
 
   if (v.sizes && v.sizes.length > 0) {
     rows.push(`
@@ -1661,7 +1738,26 @@ function renderFloorModelCards(item, activeSizeLabel) {
                       : `<span style="font-size: 0.72rem; color: var(--text-tertiary); font-weight: 600;">MSRP</span>`}
                   </div>
 
-                  ${m.promoNote ? `
+                  <div class="finance-24-pill">
+                    <strong>${formatMonthly(m.monthly24)}</strong>
+                    <span>for 24 mos</span>
+                    <span class="finance-apr-tag">0% APR</span>
+                  </div>
+
+                  ${m.isCarrierPlan && m.carrierMeta ? `
+                    <div class="carrier-promo-card is-${escapeHtml(m.carrierMeta.code)}">
+                      <div class="carrier-promo-top">
+                        <span class="carrier-badge is-${escapeHtml(m.carrierMeta.code)}">${escapeHtml(m.carrierMeta.label)} ${m.carrierTermMonths}-Mo</span>
+                        <span class="carrier-monthly-val">${formatMonthly(m.carrierMonthly)} × ${m.carrierTermMonths} mos</span>
+                      </div>
+                      ${m.carrierMaxTradeIn > 0 ? `
+                        <div class="carrier-trade-line">As low as ${formatMonthly(m.carrierAfterTradeMonthly)} w/ up to ${formatMoney(m.carrierMaxTradeIn)} eligible trade-in</div>
+                      ` : ''}
+                      <div class="carrier-plan-note">${escapeHtml(m.carrierMeta.promoSummary)}</div>
+                    </div>
+                  ` : ''}
+
+                  ${m.promoNote && (!m.isCarrierPlan || m.promoNote !== m.carrierMeta?.promoSummary) ? `
                     <div class="promo-note-pill">
                       ${getNavIcon('tag')}
                       <span>${escapeHtml(m.promoNote)}</span>
@@ -2157,7 +2253,7 @@ let weeklySyncStatusHtml = '';
 
 function buildAntigravityWeeklyPrompt() {
   const cfg = getBestBuyConfig();
-  return `Look up today's active Best Buy US sale prices and promos for our Samsung MX lineup (Galaxy A17 5G, A37 5G, S26/S26+/S26 Ultra, Z Flip8/Fold8/Fold8 Ultra, Tab S10 Lite/A11/A11+/S10 FE/S10 FE+/S11/S11 Ultra, Galaxy Book6/Book6 Pro/Book5 Pro 360/Book6 Ultra/Book Edge, Buds4/Buds4 Pro/Buds FE/Buds On, Watch9 40mm & 44mm, Watch8 Classic 46mm, Watch Ultra2 47mm, and Galaxy Ring) and update C:\\Users\\stank\\.gemini\\antigravity\\scratch\\samsung-mx-sales-companion\\assets\\products\\floor-sheet.json with today's checkedDate and current tierPricing for Best Buy Store #${cfg.storeId}.`;
+  return `Look up today's active Best Buy US sale prices and promos (including Unlocked, AT&T, and Verizon phone offers) for our Samsung MX lineup (Galaxy A17 5G, A37 5G, S26/S26+/S26 Ultra, Z Flip8/Fold8/Fold8 Ultra, Tab S10 Lite/A11/A11+/S10 FE/S10 FE+/S11/S11 Ultra, Galaxy Book6/Book6 Pro/Book5 Pro 360/Book6 Ultra/Book Edge, Buds4/Buds4 Pro/Buds FE/Buds On, Watch9 40mm & 44mm, Watch8 Classic 46mm, Watch Ultra2 47mm, and Galaxy Ring) and update C:\\Users\\stank\\.gemini\\antigravity\\scratch\\samsung-mx-sales-companion\\assets\\products\\floor-sheet.json with today's checkedDate and current tierPricing for Best Buy Store #${cfg.storeId}.`;
 }
 
 function renderWeeklySyncModalBody() {
@@ -2250,16 +2346,30 @@ async function runLiveApiWeeklySync() {
           checkedClasses += 1;
           const products = data?.products || [];
           for (const model of cls.models || []) {
-            const match = products.find((p) =>
-              String(p.name || '').toLowerCase().includes(model.name.toLowerCase())
-            );
-            if (match && match.onSale && typeof match.salePrice === 'number') {
-              const resolved = resolveModelVariant(model, {}, size);
-              await saveTierPricing(resolved.tierKey, {
-                salePrice: match.salePrice,
-                promoNote: `Best Buy Live Sale · Save ${formatMoney(match.dollarSavings || 0)}`
-              });
-              updatedDeals += 1;
+            const v = model.variants || {};
+            const carriers = v.carriers?.length ? v.carriers.map((c) => c.label) : [null];
+            const storages = v.storage?.length ? v.storage.map((s) => s.label) : [null];
+
+            for (const carrier of carriers) {
+              for (const storage of storages) {
+                const match = products.find((p) => {
+                  const pName = String(p.name || '').toLowerCase();
+                  if (!pName.includes(model.name.toLowerCase())) return false;
+                  if (storage && !pName.includes(storage.toLowerCase())) return false;
+                  if (carrier === 'AT&T' && !/\bat&t\b/i.test(pName)) return false;
+                  if (carrier === 'Verizon' && !/\bverizon\b/i.test(pName)) return false;
+                  if (carrier === 'Unlocked' && (/\bat&t\b/i.test(pName) || /\bverizon\b/i.test(pName))) return false;
+                  return true;
+                });
+                if (match && match.onSale && typeof match.salePrice === 'number') {
+                  const resolved = resolveModelVariant(model, { carrier, storage }, size);
+                  await saveTierPricing(resolved.tierKey, {
+                    salePrice: match.salePrice,
+                    promoNote: `${carrier && carrier !== 'Unlocked' ? `${carrier} ` : 'Best Buy '}Live Sale · Save ${formatMoney(match.dollarSavings || 0)}`
+                  });
+                  updatedDeals += 1;
+                }
+              }
             }
           }
         } catch {}
@@ -2822,6 +2932,26 @@ document.addEventListener('click', async (event) => {
         renderInspector();
       }
     }, 1800);
+    return;
+  }
+
+  const carrierBtn = event.target.closest('[data-carrier-class]');
+  if (carrierBtn) {
+    event.stopPropagation();
+    const classId = carrierBtn.dataset.carrierClass;
+    const carrierValue = carrierBtn.dataset.carrierValue;
+    state.selectedCarriers[classId] = carrierValue;
+    state.selectedClassId = classId;
+    const match = findClassById(classId);
+    if (match) {
+      for (const m of match.item.models || []) {
+        if (m.variants?.carriers?.some((c) => c.label === carrierValue)) {
+          state.modelSelections[m.id] = { ...(state.modelSelections[m.id] || {}), carrier: carrierValue };
+        }
+      }
+    }
+    renderMainCanvas();
+    renderInspector();
     return;
   }
 

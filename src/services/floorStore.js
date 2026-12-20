@@ -242,6 +242,7 @@ export function getDefaultSelection(model, forcedSize = null) {
       ? forcedSize
       : v.sizes?.[0]?.label || null;
   return {
+    carrier: v.carriers?.[0]?.label || null,
     storage: v.storage?.[0]?.label || null,
     size: defaultSize,
     connectivity: v.connectivity?.[0]?.label || null,
@@ -252,6 +253,10 @@ export function getDefaultSelection(model, forcedSize = null) {
 export function normalizeSelection(model, selection = {}, forcedSize = null) {
   const v = model.variants || {};
   const defaults = getDefaultSelection(model, forcedSize);
+  const carrier =
+    selection.carrier && v.carriers?.some((c) => c.label === selection.carrier)
+      ? selection.carrier
+      : defaults.carrier;
   const storage =
     selection.storage && v.storage?.some((s) => s.label === selection.storage)
       ? selection.storage
@@ -271,18 +276,20 @@ export function normalizeSelection(model, selection = {}, forcedSize = null) {
       ? selection.color
       : defaults.color;
 
-  return { storage, size, connectivity, color };
+  return { carrier, storage, size, connectivity, color };
 }
 
 /**
- * Tier Key (shared across all colors of the same storage / size / Wi-Fi-LTE config)
- * e.g. "galaxy-s26-ultra::256GB", "galaxy-watch8-classic::46mm::Wi-Fi / BT", "galaxy-buds4-pro"
+ * Tier Key (shared across all colors of the same storage / size / Wi-Fi-LTE / carrier config)
+ * Unlocked omits suffix to preserve backward compatibility: "galaxy-s26-ultra::256GB"
+ * Carrier variants append carrier: "galaxy-s26-ultra::256GB::AT&T", "galaxy-s26-ultra::512GB::Verizon"
  */
 export function buildTierKey(modelId, sel) {
   const parts = [modelId];
   if (sel.size) parts.push(sel.size);
   if (sel.storage) parts.push(sel.storage);
   if (sel.connectivity) parts.push(sel.connectivity);
+  if (sel.carrier && sel.carrier !== 'Unlocked') parts.push(sel.carrier);
   return parts.join('::');
 }
 
@@ -291,6 +298,7 @@ export function buildVariantKey(modelId, sel) {
   if (sel.size) parts.push(sel.size);
   if (sel.storage) parts.push(sel.storage);
   if (sel.connectivity) parts.push(sel.connectivity);
+  if (sel.carrier && sel.carrier !== 'Unlocked') parts.push(sel.carrier);
   if (sel.color) parts.push(sel.color);
   return parts.join('::');
 }
@@ -319,8 +327,14 @@ export function computeVariantBaseMsrp(model, sel) {
   return +price.toFixed(2);
 }
 
+export function formatMonthly(value) {
+  if (typeof value !== 'number' || Number.isNaN(value)) return '—';
+  return `$${value.toFixed(2)}/mo`;
+}
+
 export function formatVariantSummary(sel) {
   const parts = [];
+  if (sel.carrier) parts.push(sel.carrier);
   if (sel.size) parts.push(sel.size);
   if (sel.storage) parts.push(sel.storage);
   if (sel.connectivity) parts.push(sel.connectivity);
@@ -330,6 +344,7 @@ export function formatVariantSummary(sel) {
 
 export function formatTierSummary(sel) {
   const parts = [];
+  if (sel.carrier) parts.push(sel.carrier);
   if (sel.size) parts.push(sel.size);
   if (sel.storage) parts.push(sel.storage);
   if (sel.connectivity) parts.push(sel.connectivity);
@@ -342,9 +357,10 @@ export function resolveModelVariant(model, selection = {}, forcedSize = null) {
   const variantKey = buildVariantKey(model.id, sel);
   const colorPhotoKey = buildColorPhotoKey(model.id, sel.color);
 
+  const isCarrierPlan = Boolean(sel.carrier && sel.carrier !== 'Unlocked');
   const tierOv =
     (floorSheetState.tierPricing || {})[tierKey] ||
-    (floorSheetState.tierPricing || {})[model.id] ||
+    (!isCarrierPlan ? (floorSheetState.tierPricing || {})[model.id] : null) ||
     {};
   const varOv = (floorSheetState.variantOverrides || {})[variantKey] || {};
 
@@ -359,6 +375,21 @@ export function resolveModelVariant(model, selection = {}, forcedSize = null) {
       : null;
   const activePrice = salePrice !== null ? salePrice : msrp;
   const savings = salePrice !== null && msrp && msrp > salePrice ? +(msrp - salePrice).toFixed(2) : 0;
+
+  const monthly24 = +(activePrice / 24).toFixed(2);
+  const monthly36 = +(activePrice / 36).toFixed(2);
+  const carrierMeta = (model.variants?.carriers || []).find((c) => c.label === sel.carrier) || null;
+  const carrierTermMonths = carrierMeta?.termMonths || 36;
+  const carrierMonthly = isCarrierPlan ? +(activePrice / carrierTermMonths).toFixed(2) : null;
+  const carrierMaxTradeIn = isCarrierPlan && typeof carrierMeta?.maxTradeInCredit === 'number'
+    ? carrierMeta.maxTradeInCredit
+    : 0;
+  const carrierAfterTradePrice = isCarrierPlan && carrierMaxTradeIn > 0
+    ? Math.max(0, +(activePrice - carrierMaxTradeIn).toFixed(2))
+    : null;
+  const carrierAfterTradeMonthly = carrierAfterTradePrice !== null
+    ? +(carrierAfterTradePrice / carrierTermMonths).toFixed(2)
+    : null;
 
   const colorObj = (model.variants?.colors || []).find((c) => c.name === sel.color) || null;
   const imageUrl = getColorPhotoUrl(colorPhotoKey) || model.imageUrl || '';
@@ -376,10 +407,19 @@ export function resolveModelVariant(model, selection = {}, forcedSize = null) {
     msrp,
     salePrice,
     activePrice,
+    monthly24,
+    monthly36,
+    isCarrierPlan,
+    carrierMeta,
+    carrierTermMonths,
+    carrierMonthly,
+    carrierMaxTradeIn,
+    carrierAfterTradePrice,
+    carrierAfterTradeMonthly,
     onSale: savings > 0.01,
     savings,
     sku: varOv.sku || '',
-    promoNote: tierOv.promoNote || '',
+    promoNote: tierOv.promoNote || (isCarrierPlan ? carrierMeta?.promoSummary || '' : ''),
     imageUrl,
     stockStatus: varOv.stockStatus || 'unchecked',
     updatedAt: varOv.updatedAt || tierOv.updatedAt || null
@@ -544,6 +584,7 @@ export function getBestBuyVariantUrl(resolvedModel) {
   if (sel.size) qParts.push(sel.size);
   if (sel.storage) qParts.push(sel.storage);
   if (sel.connectivity) qParts.push(sel.connectivity === 'Wi-Fi / BT' ? 'Bluetooth' : sel.connectivity);
+  if (sel.carrier) qParts.push(sel.carrier);
   if (sel.color) qParts.push(sel.color);
   return `https://www.bestbuy.com/site/searchpage.jsp?st=${encodeURIComponent(qParts.join(' '))}`;
 }

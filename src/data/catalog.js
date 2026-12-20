@@ -38,6 +38,25 @@ export const MX_CATEGORIES = [
             specs: ['6.7" Super AMOLED 90Hz', '50MP OIS Main · IP54', '5,000mAh · microSD up to 2TB'],
             bbyQuery: 'Samsung Galaxy A17 5G',
             variants: {
+              carriers: [
+                { label: 'Unlocked', code: 'unlocked', termMonths: 24 },
+                {
+                  label: 'AT&T',
+                  code: 'att',
+                  termMonths: 36,
+                  maxTradeInCredit: 128,
+                  promoSummary: 'As low as $1.99/mo on eligible AT&T Unlimited plan (no trade-in req.)',
+                  planNote: '36-mo AT&T 0% APR installment · Bill credits'
+                },
+                {
+                  label: 'Verizon',
+                  code: 'verizon',
+                  termMonths: 36,
+                  maxTradeInCredit: 199.99,
+                  promoSummary: 'As low as $0/mo w/ eligible new Verizon MyPlan line',
+                  planNote: '36-mo Verizon 0% APR device payment · MyPlan'
+                }
+              ],
               storage: [
                 { label: '128GB', price: 244.99 }
               ],
@@ -54,6 +73,25 @@ export const MX_CATEGORIES = [
             specs: ['6.7" Super AMOLED 120Hz', '50MP OIS · IP68 Water/Dust', '45W Fast Charge · Victus+'],
             bbyQuery: 'Samsung Galaxy A37 5G',
             variants: {
+              carriers: [
+                { label: 'Unlocked', code: 'unlocked', termMonths: 24 },
+                {
+                  label: 'AT&T',
+                  code: 'att',
+                  termMonths: 36,
+                  maxTradeInCredit: 234,
+                  promoSummary: 'As low as $5.99/mo on eligible AT&T Unlimited plan',
+                  planNote: '36-mo AT&T 0% APR installment · Bill credits'
+                },
+                {
+                  label: 'Verizon',
+                  code: 'verizon',
+                  termMonths: 36,
+                  maxTradeInCredit: 400,
+                  promoSummary: 'Up to $400 off w/ trade-in or new Verizon MyPlan line',
+                  planNote: '36-mo Verizon 0% APR device payment · MyPlan'
+                }
+              ],
               storage: [
                 { label: '128GB', price: 449.99 },
                 { label: '256GB', price: 549.99 }
@@ -94,6 +132,25 @@ export const MX_CATEGORIES = [
             specs: ['Compact Flagship AMOLED', 'Full Galaxy AI Suite', 'Pro Triple Camera'],
             bbyQuery: 'Samsung Galaxy S26',
             variants: {
+              carriers: [
+                { label: 'Unlocked', code: 'unlocked', termMonths: 24 },
+                {
+                  label: 'AT&T',
+                  code: 'att',
+                  termMonths: 36,
+                  maxTradeInCredit: 1000,
+                  promoSummary: 'Up to $1,000 off w/ eligible any-condition trade-in on Unlimited',
+                  planNote: '36-mo AT&T 0% APR installment · Trade-in credits'
+                },
+                {
+                  label: 'Verizon',
+                  code: 'verizon',
+                  termMonths: 36,
+                  maxTradeInCredit: 1000,
+                  promoSummary: 'Up to $1,000 off w/ eligible trade-in on Verizon MyPlan',
+                  planNote: '36-mo Verizon 0% APR device payment · MyPlan Unlimited'
+                }
+              ],
               storage: [
                 { label: '256GB', price: 999.99 },
                 { label: '512GB', price: 1199.99 }
@@ -115,6 +172,25 @@ export const MX_CATEGORIES = [
             specs: ['Large QHD+ 120Hz Display', 'Expanded All-Day Battery', '45W Super Fast Charge'],
             bbyQuery: 'Samsung Galaxy S26 Plus',
             variants: {
+              carriers: [
+                { label: 'Unlocked', code: 'unlocked', termMonths: 24 },
+                {
+                  label: 'AT&T',
+                  code: 'att',
+                  termMonths: 36,
+                  maxTradeInCredit: 1200,
+                  promoSummary: 'Up to $1,200 off w/ eligible any-condition trade-in on Unlimited',
+                  planNote: '36-mo AT&T 0% APR installment · Trade-in credits'
+                },
+                {
+                  label: 'Verizon',
+                  code: 'verizon',
+                  termMonths: 36,
+                  maxTradeInCredit: 1200,
+                  promoSummary: '$250 instant upgrade savings + up to $1,200 off w/ MyPlan trade-in',
+                  planNote: '36-mo Verizon 0% APR device payment · MyPlan Unlimited'
+                }
+              ],
               storage: [
                 { label: '256GB', price: 1199.99 },
                 { label: '512GB', price: 1399.99 }
@@ -136,6 +212,25 @@ export const MX_CATEGORIES = [
             specs: ['Built-in S Pen', '200MP Quad Telephoto', 'Titanium · Anti-Reflective'],
             bbyQuery: 'Samsung Galaxy S26 Ultra',
             variants: {
+              carriers: [
+                { label: 'Unlocked', code: 'unlocked', termMonths: 24 },
+                {
+                  label: 'AT&T',
+                  code: 'att',
+                  termMonths: 36,
+                  maxTradeInCredit: 1200,
+                  promoSummary: 'Up to $1,200 off w/ eligible any-condition trade-in on Unlimited',
+                  planNote: '36-mo AT&T 0% APR installment · Trade-in credits'
+                },
+                {
+                  label: 'Verizon',
+                  code: 'verizon',
+                  termMonths: 36,
+                  maxTradeInCredit: 1200,
+                  promoSummary: '$250 instant off 512GB + up to $1,200 off w/ MyPlan trade-in',
+                  planNote: '36-mo Verizon 0% APR device payment · MyPlan Unlimited'
+                }
+              ],
               storage: [
                 { label: '256GB', price: 1399.99 },
                 { label: '512GB', price: 1599.99 },
@@ -179,6 +274,25 @@ export const MX_CATEGORIES = [
             specs: ['Pocketable Clamshell', 'FlexWindow Cover Screen', 'Hands-Free FlexCam'],
             bbyQuery: 'Samsung Galaxy Z Flip8',
             variants: {
+              carriers: [
+                { label: 'Unlocked', code: 'unlocked', termMonths: 24 },
+                {
+                  label: 'AT&T',
+                  code: 'att',
+                  termMonths: 36,
+                  maxTradeInCredit: 1200,
+                  promoSummary: 'Up to $1,200 off w/ eligible trade-in on AT&T Unlimited',
+                  planNote: '36-mo AT&T 0% APR installment · Trade-in credits'
+                },
+                {
+                  label: 'Verizon',
+                  code: 'verizon',
+                  termMonths: 36,
+                  maxTradeInCredit: 1200,
+                  promoSummary: 'Up to $1,200 off w/ eligible trade-in on Verizon MyPlan',
+                  planNote: '36-mo Verizon 0% APR device payment · MyPlan Unlimited'
+                }
+              ],
               storage: [
                 { label: '256GB', price: 1199.99 },
                 { label: '512GB', price: 1399.99 }
@@ -198,6 +312,25 @@ export const MX_CATEGORIES = [
             specs: ['Wide Cover + Tablet Screen', 'Multi-Window Powerhouse', 'Galaxy AI Productivity'],
             bbyQuery: 'Samsung Galaxy Z Fold8',
             variants: {
+              carriers: [
+                { label: 'Unlocked', code: 'unlocked', termMonths: 24 },
+                {
+                  label: 'AT&T',
+                  code: 'att',
+                  termMonths: 36,
+                  maxTradeInCredit: 1900,
+                  promoSummary: 'Up to $1,900 off w/ high-tier trade-in (or $1,200 any condition)',
+                  planNote: '36-mo AT&T 0% APR installment · Unlimited plan'
+                },
+                {
+                  label: 'Verizon',
+                  code: 'verizon',
+                  termMonths: 36,
+                  maxTradeInCredit: 1200,
+                  promoSummary: 'Up to $1,200 off w/ eligible trade-in on Verizon MyPlan',
+                  planNote: '36-mo Verizon 0% APR device payment · MyPlan Unlimited'
+                }
+              ],
               storage: [
                 { label: '256GB', price: 1899.99 },
                 { label: '512GB', price: 2019.99 }
@@ -217,6 +350,25 @@ export const MX_CATEGORIES = [
             specs: ['Ultra-Thin Flagship Fold', 'Pro-Grade Camera System', 'Ultimate Multitasking'],
             bbyQuery: 'Samsung Galaxy Z Fold8 Ultra',
             variants: {
+              carriers: [
+                { label: 'Unlocked', code: 'unlocked', termMonths: 24 },
+                {
+                  label: 'AT&T',
+                  code: 'att',
+                  termMonths: 36,
+                  maxTradeInCredit: 1900,
+                  promoSummary: 'Up to $1,900 off w/ high-tier trade-in on AT&T Unlimited',
+                  planNote: '36-mo AT&T 0% APR installment · Trade-in credits'
+                },
+                {
+                  label: 'Verizon',
+                  code: 'verizon',
+                  termMonths: 36,
+                  maxTradeInCredit: 1200,
+                  promoSummary: 'Up to $1,200 off w/ eligible trade-in on Verizon MyPlan',
+                  planNote: '36-mo Verizon 0% APR device payment · MyPlan Unlimited'
+                }
+              ],
               storage: [
                 { label: '256GB', price: 2099.99 },
                 { label: '512GB', price: 2219.99 },

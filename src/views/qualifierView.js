@@ -2,7 +2,7 @@ import { MX_CATEGORIES } from '../data/catalog.js';
 import { QUALIFIER_STEPS } from '../data/sellingData.js';
 import { getNavIcon, getDeviceSilhouette } from '../components/icons.js';
 import { formatMoney } from '../services/bestbuy.js';
-import { getStockMeta, getBestBuyVariantUrl } from '../services/floorStore.js';
+import { getStockMeta, getBestBuyVariantUrl, formatMonthly } from '../services/floorStore.js';
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -45,7 +45,21 @@ function renderRecCard(badgeText, badgeStyle, target, cfg) {
                  <span class="bby-save-badge">Save ${formatMoney(resolved.savings)}</span>`
               : `<span style="font-size: 0.72rem; color: var(--text-tertiary); font-weight: 600;">MSRP</span>`}
           </div>
-          ${resolved.promoNote ? `<div class="promo-note-pill">${getNavIcon('tag')}<span>${escapeHtml(resolved.promoNote)}</span></div>` : ''}
+          <div class="finance-24-pill" style="margin-top: 2px;">
+            <strong>${formatMonthly(resolved.monthly24)}</strong>
+            <span>for 24 mos</span>
+            <span class="finance-apr-tag">0% APR</span>
+          </div>
+          ${resolved.isCarrierPlan && resolved.carrierMeta ? `
+            <div class="carrier-promo-card is-${escapeHtml(resolved.carrierMeta.code)}" style="margin-top: 4px;">
+              <div class="carrier-promo-top">
+                <span class="carrier-badge is-${escapeHtml(resolved.carrierMeta.code)}">${escapeHtml(resolved.carrierMeta.label)} ${resolved.carrierTermMonths}-Mo</span>
+                <span class="carrier-monthly-val">${formatMonthly(resolved.carrierMonthly)}</span>
+              </div>
+              <div class="carrier-plan-note">${escapeHtml(resolved.carrierMeta.promoSummary)}</div>
+            </div>
+          ` : ''}
+          ${resolved.promoNote && (!resolved.isCarrierPlan || resolved.promoNote !== resolved.carrierMeta?.promoSummary) ? `<div class="promo-note-pill">${getNavIcon('tag')}<span>${escapeHtml(resolved.promoNote)}</span></div>` : ''}
         </div>
       </div>
 
@@ -197,6 +211,9 @@ export function renderQualifierView({
                 <div style="font-size: 0.84rem; font-weight: 800; color: var(--text-primary);">${escapeHtml(resolved.name)}</div>
                 <div style="font-size: 0.74rem; color: var(--text-secondary);">
                   ${formatMoney(resolved.activePrice)}${resolved.onSale ? ` · Save ${formatMoney(resolved.savings)}` : ''}
+                </div>
+                <div style="font-size: 0.68rem; font-weight: 700; color: var(--accent-primary); font-variant-numeric: tabular-nums;">
+                  ${formatMonthly(resolved.monthly24)} · 24 mo 0%
                 </div>
               </div>
             </button>

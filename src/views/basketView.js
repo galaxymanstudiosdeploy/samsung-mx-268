@@ -8,7 +8,7 @@ import {
 } from '../services/basketStore.js';
 import { getNavIcon, getDeviceSilhouette, getSamsungWordmark, getBestBuyLogo } from '../components/icons.js';
 import { formatMoney } from '../services/bestbuy.js';
-import { getStockMeta } from '../services/floorStore.js';
+import { getStockMeta, formatMonthly } from '../services/floorStore.js';
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -144,6 +144,19 @@ export function renderBasketView({
                           ? `<span class="bby-reg-price">${formatMoney(line.unitMsrp * line.qty)}</span>
                              <span class="bby-save-badge">Save ${formatMoney(line.lineSave)}</span>`
                           : ''}
+                      </div>
+
+                      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 2px;">
+                        <span class="finance-24-pill">
+                          <strong>${formatMonthly(line.monthly24)}</strong>
+                          <span>for 24 mos</span>
+                          <span class="finance-apr-tag">0% APR</span>
+                        </span>
+                        ${line.isCarrierPlan && line.carrierMonthly ? `
+                          <span class="carrier-badge is-${escapeHtml(line.carrierCode || 'att')}">
+                            ${escapeHtml(line.carrierLabel)} · ${formatMonthly(line.carrierMonthly)} × ${line.carrierTermMonths}m
+                          </span>
+                        ` : ''}
                       </div>
 
                       <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 2px;">
@@ -392,9 +405,9 @@ export function renderBasketView({
             <div class="receipt-grand-total">${formatMoney(summary.grandTotal)}</div>
             ${summary.grandTotal > 0 ? `
               <div class="receipt-finance-row">
-                <span>24-mo est: <strong>${formatMoney(summary.monthly24)}/mo</strong></span>
+                <span>24-mo 0% APR: <strong>${formatMonthly(summary.monthly24)}</strong></span>
                 <span>·</span>
-                <span>36-mo est: <strong>${formatMoney(summary.monthly36)}/mo</strong></span>
+                <span>36-mo carrier est: <strong>${formatMonthly(summary.monthly36)}</strong></span>
               </div>
             ` : ''}
           </div>

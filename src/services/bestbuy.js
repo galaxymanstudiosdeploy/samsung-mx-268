@@ -6,6 +6,7 @@
 
 const STORAGE_KEYS = {
   apiKey: 'mx-studio-bby-api-key',
+  proxyBase: 'mx-studio-bby-proxy-base',
   storeId: 'mx-studio-bby-store-id',
   storeMeta: 'mx-studio-bby-store-meta',
   newOnly: 'mx-studio-bby-new-only',
@@ -35,7 +36,7 @@ export const CLASS_BBY_RULES = {
     filter: () => 'manufacturer=Samsung&active=true&categoryPath.id=pcmcat209400050001&search=Galaxy A',
     fallbackFilter: () => 'manufacturer=Samsung&active=true&search=Galaxy A',
     searchUrlQuery: 'Samsung Galaxy A unlocked cell phone',
-    match: (name) => /\bgalaxy\s+a\d/i.test(name) && !/\btab\b/i.test(name)
+    match: (name) => /\bgalaxy\s+a\d/i.test(name) && !/\btab\b/i.test(name) && !/\ba56\b/i.test(name)
   },
   'phone-s': {
     filter: () => 'manufacturer=Samsung&active=true&categoryPath.id=pcmcat209400050001&search=Galaxy S',
@@ -296,7 +297,11 @@ async function callProxy(path, params, apiKeyOverride) {
   }
 
   const qs = new URLSearchParams(params);
-  const res = await fetch(`/api/bestbuy/${path}?${qs.toString()}`, {
+  let proxyBase = '';
+  try {
+    proxyBase = (localStorage.getItem(STORAGE_KEYS.proxyBase) || '').trim().replace(/\/+$/, '');
+  } catch {}
+  const res = await fetch(`${proxyBase}/api/bestbuy/${path}?${qs.toString()}`, {
     method: 'GET',
     headers: {
       'X-BBY-API-Key': key,

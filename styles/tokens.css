@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Samsung One UI 9 Unified Design System — Tokens
-   Frosted Glass-Mirror Layering · Spatial Depth · 70% Samsung / 30% Best Buy #268
+   Samsung One UI 9.5 Frosted-Glass Design System — Tokens
+   Luminous Sapphire-Sky Backdrop · Physical Frosted Glass · 70% Samsung / 30% Best Buy #268
    ========================================================================== */
 
 :root {
@@ -14,16 +14,17 @@
   --text-base: clamp(0.94rem, 0.91rem + 0.14vw, 1rem);
   --text-lg: clamp(1.06rem, 1rem + 0.24vw, 1.18rem);
   --text-xl: clamp(1.22rem, 1.14rem + 0.38vw, 1.44rem);
-  --text-2xl: clamp(1.5rem, 1.32rem + 0.72vw, 1.98rem);
-  --text-3xl: clamp(1.86rem, 1.56rem + 1.05vw, 2.48rem);
+  --text-2xl: clamp(1.52rem, 1.34rem + 0.72vw, 2.02rem);
+  --text-3xl: clamp(1.88rem, 1.58rem + 1.05vw, 2.52rem);
 
-  /* Unified One UI 9 Continuous Squircle Geometry (Modern, Serious, Cohesive) */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 13px;
-  --radius-card: 16px;
-  --radius-panel: 20px;
-  --radius-pill: 10px;
+  /* Authentic One UI 9.5 Continuous Squircle & Stadium Pill Geometry */
+  --radius-xs: 10px;
+  --radius-sm: 14px;
+  --radius-md: 18px;
+  --radius-lg: 22px;
+  --radius-card: 26px;
+  --radius-panel: 30px;
+  --radius-pill: 999px;
 
   /* Spacing Scale */
   --space-1: 4px;
@@ -38,142 +39,154 @@
   /* Touch & Tablet Ergonomics */
   --touch-min: 44px;
   --rail-width: 84px;
-  --rail-width-wide: 236px;
+  --rail-width-wide: 242px;
   --bottom-nav-height: 76px;
   --topbar-height: 66px;
-  --inspector-width: 410px;
+  --inspector-width: 420px;
 
-  /* One UI 9 Spatial Motion */
+  /* One UI 9.5 Spatial Motion */
   --ease-oneui: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur-fast: 150ms;
-  --dur-base: 240ms;
-  --dur-slow: 340ms;
+  --dur-fast: 160ms;
+  --dur-base: 260ms;
+  --dur-slow: 360ms;
 
-  /* Brand Anchors (70% Samsung / 30% Best Buy) */
+  /* Brand Anchors (70% Samsung One UI 9.5 / 30% Best Buy #268) */
   --samsung-navy: #1428A0;
-  --samsung-midnight: #081024;
-  --samsung-sapphire: #1E3A8A;
+  --samsung-electric: #1A56DB;
+  --samsung-sky: #3B82F6;
+  --samsung-midnight: #0A1533;
+  --samsung-sapphire: #1E40AF;
   --bby-blue: #0046BE;
-  --bby-yellow: #FFF200;
-  --bby-yellow-deep: #F0D600;
-  --bby-ink: #0A1220;
-  --galaxy-ai-grad: linear-gradient(128deg, #081024 0%, #1428A0 58%, #0046BE 100%);
+  --bby-yellow: #FFE600;
+  --bby-yellow-deep: #F2D300;
+  --bby-ink: #0A1224;
+  --galaxy-ai-grad: linear-gradient(135deg, #1E40AF 0%, #2563EB 52%, #3B82F6 100%);
 
-  /* Tier Accent Palette */
-  --tier-a: #0F766E;
-  --tier-a-soft: rgba(15, 118, 110, 0.12);
-  --tier-s: #1428A0;
-  --tier-s-soft: rgba(20, 40, 160, 0.12);
-  --tier-z: #5B21B6;
-  --tier-z-soft: rgba(91, 33, 182, 0.12);
-  --tier-fe: #0046BE;
-  --tier-fe-soft: rgba(0, 70, 190, 0.12);
-  --tier-lite: #334155;
-  --tier-lite-soft: rgba(51, 65, 85, 0.12);
+  /* Tier Accent Palette (One UI 9.5 Vibrant Icon Harmony) */
+  --tier-a: #0D9488;
+  --tier-a-soft: rgba(13, 148, 136, 0.14);
+  --tier-s: #1A56DB;
+  --tier-s-soft: rgba(26, 86, 219, 0.14);
+  --tier-z: #6D28D9;
+  --tier-z-soft: rgba(109, 40, 217, 0.14);
+  --tier-fe: #0284C7;
+  --tier-fe-soft: rgba(2, 132, 199, 0.14);
+  --tier-lite: #475569;
+  --tier-lite-soft: rgba(71, 85, 105, 0.14);
   --tier-regular: #0369A1;
-  --tier-regular-soft: rgba(3, 105, 161, 0.12);
-  --tier-pro: #4C1D95;
-  --tier-pro-soft: rgba(76, 29, 149, 0.12);
-  --tier-on: #C2410C;
-  --tier-on-soft: rgba(194, 65, 12, 0.12);
-  --tier-classic: #374151;
-  --tier-classic-soft: rgba(55, 65, 81, 0.13);
-  --tier-ultra: #B93815;
-  --tier-ultra-soft: rgba(185, 56, 21, 0.13);
+  --tier-regular-soft: rgba(3, 105, 161, 0.14);
+  --tier-pro: #6D28D9;
+  --tier-pro-soft: rgba(109, 40, 217, 0.14);
+  --tier-on: #D97706;
+  --tier-on-soft: rgba(217, 119, 6, 0.14);
+  --tier-classic: #334155;
+  --tier-classic-soft: rgba(51, 65, 85, 0.14);
+  --tier-ultra: #EA580C;
+  --tier-ultra-soft: rgba(234, 88, 12, 0.14);
 }
 
 /* ==========================================================================
-   One UI 9 Light — Frosted Glass Showroom Mode
+   One UI 9.5 Light — Luminous Sapphire-Sky Frosted-Glass Mode
    ========================================================================== */
 :root,
 [data-theme='light'] {
   color-scheme: light;
-  --bg-canvas: #E9EEF6;
+  --bg-canvas: #BBD2F6;
   --bg-ambient:
-    radial-gradient(900px 520px at 14% -6%, rgba(20, 40, 160, 0.11) 0%, rgba(20, 40, 160, 0) 64%),
-    radial-gradient(760px 460px at 92% 8%, rgba(0, 70, 190, 0.09) 0%, rgba(0, 70, 190, 0) 62%),
-    radial-gradient(640px 440px at 50% 100%, rgba(255, 242, 0, 0.06) 0%, rgba(255, 242, 0, 0) 70%);
-  --bg-surface: rgba(255, 255, 255, 0.78);
-  --bg-surface-elevated: rgba(255, 255, 255, 0.9);
-  --bg-surface-subtle: rgba(235, 240, 248, 0.72);
-  --bg-nav: rgba(255, 255, 255, 0.76);
-  --bg-overlay: rgba(8, 13, 26, 0.46);
+    radial-gradient(920px 680px at 8% 6%, rgba(65, 122, 245, 0.44) 0%, rgba(65, 122, 245, 0) 64%),
+    radial-gradient(840px 620px at 94% 12%, rgba(126, 174, 255, 0.46) 0%, rgba(126, 174, 255, 0) 60%),
+    radial-gradient(760px 540px at 52% 96%, rgba(92, 144, 240, 0.36) 0%, rgba(92, 144, 240, 0) 66%),
+    radial-gradient(640px 480px at 36% 42%, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0) 68%),
+    linear-gradient(155deg, #ADC8F5 0%, #D5E4FB 46%, #B8CEF5 100%);
 
-  --glass-blur: blur(22px) saturate(165%);
-  --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+  /* Translucent Milky Frosted Glass Surfaces */
+  --bg-surface: rgba(255, 255, 255, 0.62);
+  --bg-surface-elevated: rgba(255, 255, 255, 0.78);
+  --bg-surface-subtle: rgba(255, 255, 255, 0.44);
+  --bg-nav: rgba(255, 255, 255, 0.56);
+  --bg-overlay: rgba(14, 28, 66, 0.36);
 
-  --text-primary: #0B1222;
-  --text-secondary: #435066;
-  --text-tertiary: #6C7A92;
+  --glass-blur: blur(28px) saturate(185%);
+  --glass-specular:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+
+  --text-primary: #0B1426;
+  --text-secondary: #354764;
+  --text-tertiary: #5B6F91;
   --text-on-accent: #FFFFFF;
 
-  --border-subtle: rgba(15, 28, 60, 0.11);
-  --border-strong: rgba(15, 28, 60, 0.22);
+  --border-subtle: rgba(255, 255, 255, 0.68);
+  --border-strong: rgba(26, 62, 148, 0.2);
 
-  --accent-primary: #1428A0;
-  --accent-primary-hover: #0046BE;
-  --accent-primary-soft: rgba(20, 40, 160, 0.11);
-  --accent-brand: #1428A0;
+  --accent-primary: #1A56DB;
+  --accent-primary-hover: #1428A0;
+  --accent-primary-soft: rgba(26, 86, 219, 0.14);
+  --accent-brand: #1A56DB;
 
-  --shadow-sm: 0 2px 10px rgba(10, 17, 36, 0.05), var(--glass-specular);
-  --shadow-md: 0 10px 26px rgba(10, 17, 36, 0.08), 0 2px 6px rgba(10, 17, 36, 0.04), var(--glass-specular);
-  --shadow-lg: 0 20px 44px rgba(10, 17, 36, 0.14), var(--glass-specular);
+  --shadow-sm: 0 4px 14px rgba(24, 54, 128, 0.08), var(--glass-specular);
+  --shadow-md: 0 14px 34px rgba(24, 54, 128, 0.12), 0 3px 10px rgba(24, 54, 128, 0.06), var(--glass-specular);
+  --shadow-lg: 0 24px 56px rgba(20, 48, 120, 0.18), 0 6px 18px rgba(20, 48, 120, 0.08), var(--glass-specular);
 }
 
 /* ==========================================================================
-   One UI 9 Dark — OLED Obsidian Glass-Mirror Mode
+   One UI 9.5 Dark — Deep Midnight Aurora Frosted-Glass Mode
    ========================================================================== */
 [data-theme='dark'] {
   color-scheme: dark;
-  --bg-canvas: #050811;
+  --bg-canvas: #070D1D;
   --bg-ambient:
-    radial-gradient(900px 520px at 16% -8%, rgba(20, 40, 160, 0.28) 0%, rgba(20, 40, 160, 0) 64%),
-    radial-gradient(760px 460px at 90% 10%, rgba(0, 70, 190, 0.2) 0%, rgba(0, 70, 190, 0) 60%),
-    radial-gradient(620px 420px at 50% 105%, rgba(59, 130, 246, 0.1) 0%, rgba(59, 130, 246, 0) 68%);
-  --bg-surface: rgba(16, 23, 38, 0.72);
-  --bg-surface-elevated: rgba(21, 30, 49, 0.88);
-  --bg-surface-subtle: rgba(28, 39, 62, 0.65);
-  --bg-nav: rgba(13, 19, 33, 0.78);
-  --bg-overlay: rgba(2, 5, 12, 0.72);
+    radial-gradient(960px 660px at 10% 4%, rgba(37, 99, 235, 0.36) 0%, rgba(37, 99, 235, 0) 64%),
+    radial-gradient(840px 600px at 90% 14%, rgba(56, 189, 248, 0.22) 0%, rgba(56, 189, 248, 0) 60%),
+    radial-gradient(740px 520px at 50% 100%, rgba(79, 70, 229, 0.24) 0%, rgba(79, 70, 229, 0) 66%),
+    linear-gradient(155deg, #060B18 0%, #0D1936 52%, #070C1B 100%);
 
-  --glass-blur: blur(24px) saturate(175%);
-  --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --bg-surface: rgba(18, 29, 54, 0.6);
+  --bg-surface-elevated: rgba(20, 33, 62, 0.8);
+  --bg-surface-subtle: rgba(255, 255, 255, 0.07);
+  --bg-nav: rgba(15, 25, 48, 0.66);
+  --bg-overlay: rgba(3, 7, 18, 0.68);
 
-  --text-primary: #F4F7FC;
-  --text-secondary: #A9B7CE;
-  --text-tertiary: #7586A3;
+  --glass-blur: blur(30px) saturate(190%);
+  --glass-specular:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+
+  --text-primary: #F4F8FF;
+  --text-secondary: #B4C4DF;
+  --text-tertiary: #7E93B8;
   --text-on-accent: #FFFFFF;
 
-  --border-subtle: rgba(255, 255, 255, 0.11);
-  --border-strong: rgba(255, 255, 255, 0.22);
+  --border-subtle: rgba(255, 255, 255, 0.14);
+  --border-strong: rgba(147, 197, 253, 0.28);
 
-  --accent-primary: #4B8BFF;
-  --accent-primary-hover: #73A5FF;
-  --accent-primary-soft: rgba(75, 139, 255, 0.18);
-  --accent-brand: #6398FF;
+  --accent-primary: #5B9BFF;
+  --accent-primary-hover: #82B4FF;
+  --accent-primary-soft: rgba(91, 155, 255, 0.2);
+  --accent-brand: #6EA8FE;
 
-  --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.36), var(--glass-specular);
-  --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.48), var(--glass-specular);
-  --shadow-lg: 0 24px 52px rgba(0, 0, 0, 0.65), var(--glass-specular);
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.34), var(--glass-specular);
+  --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.48), var(--glass-specular);
+  --shadow-lg: 0 26px 60px rgba(0, 0, 0, 0.65), var(--glass-specular);
 
   --tier-a: #2DD4BF;
-  --tier-a-soft: rgba(45, 212, 191, 0.16);
-  --tier-s: #5B9BFF;
-  --tier-s-soft: rgba(91, 155, 255, 0.18);
+  --tier-a-soft: rgba(45, 212, 191, 0.18);
+  --tier-s: #60A5FA;
+  --tier-s-soft: rgba(96, 165, 250, 0.2);
   --tier-z: #A78BFA;
-  --tier-z-soft: rgba(167, 139, 250, 0.18);
-  --tier-fe: #60A5FA;
-  --tier-fe-soft: rgba(96, 165, 250, 0.18);
+  --tier-z-soft: rgba(167, 139, 250, 0.2);
+  --tier-fe: #38BDF8;
+  --tier-fe-soft: rgba(56, 189, 248, 0.2);
   --tier-lite: #94A3B8;
-  --tier-lite-soft: rgba(148, 163, 184, 0.18);
+  --tier-lite-soft: rgba(148, 163, 184, 0.2);
   --tier-regular: #38BDF8;
-  --tier-regular-soft: rgba(56, 189, 248, 0.18);
+  --tier-regular-soft: rgba(56, 189, 248, 0.2);
   --tier-pro: #C084FC;
-  --tier-pro-soft: rgba(192, 132, 252, 0.18);
-  --tier-on: #FB923C;
-  --tier-on-soft: rgba(251, 146, 60, 0.18);
+  --tier-pro-soft: rgba(192, 132, 252, 0.2);
+  --tier-on: #FBBF24;
+  --tier-on-soft: rgba(251, 191, 36, 0.2);
   --tier-classic: #CBD5E1;
-  --tier-classic-soft: rgba(203, 213, 225, 0.16);
-  --tier-ultra: #FF7A45;
-  --tier-ultra-soft: rgba(255, 122, 69, 0.2);
+  --tier-classic-soft: rgba(203, 213, 225, 0.18);
+  --tier-ultra: #FB923C;
+  --tier-ultra-soft: rgba(251, 146, 60, 0.22);
 }
