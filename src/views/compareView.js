@@ -6,11 +6,13 @@ import { getStockMeta, getBestBuyVariantUrl } from '../services/floorStore.js';
 
 export const COMPARE_PRESETS = [
   { label: 'S26 vs S26+ vs Ultra', ids: ['galaxy-s26', 'galaxy-s26-plus', 'galaxy-s26-ultra'] },
-  { label: 'A36 vs A56 vs S26', ids: ['galaxy-a36-5g', 'galaxy-a56-5g', 'galaxy-s26'] },
+  { label: 'A17 vs A37 vs S26', ids: ['galaxy-a17-5g', 'galaxy-a37-5g', 'galaxy-s26'] },
   { label: 'Flip8 vs Fold8 vs Ultra', ids: ['galaxy-z-flip8', 'galaxy-z-fold8', 'galaxy-s26-ultra'] },
   { label: 'Tab A11+ vs FE vs S11', ids: ['galaxy-tab-a11-plus', 'galaxy-tab-s10-fe', 'galaxy-tab-s11'] },
+  { label: 'Book6 vs Pro vs Ultra', ids: ['galaxy-book6', 'galaxy-book6-pro', 'galaxy-book6-ultra'] },
   { label: 'Buds4 vs Pro vs On', ids: ['galaxy-buds4', 'galaxy-buds4-pro', 'galaxy-buds-on'] },
-  { label: 'Watch9 vs Classic vs Ultra2', ids: ['galaxy-watch9', 'galaxy-watch8-classic', 'galaxy-watch-ultra2'] }
+  { label: 'Watch9 vs Classic vs Ultra2', ids: ['galaxy-watch9', 'galaxy-watch8-classic', 'galaxy-watch-ultra2'] },
+  { label: 'Watch9 vs Galaxy Ring', ids: ['galaxy-watch9', 'galaxy-ring'] }
 ];
 
 function escapeHtml(str) {
@@ -57,11 +59,11 @@ export function renderCompareView({ compareIds, getResolvedModel, cfg, renderSub
     if (sp[key]) return sp[key];
     // Graceful cross-category fallback when mixing categories
     const fallbackMap = {
-      display: sp.display || sp.fit,
-      camera: sp.camera || sp.spen || sp.anc || sp.control,
-      power: sp.power || sp.audio || sp.battery,
-      build: sp.build || sp.durability || sp.health,
-      ai: sp.ai || sp.productivity || sp.connectivity
+      display: sp.display || sp.fit || sp.build,
+      camera: sp.camera || sp.spen || sp.processor || sp.anc || sp.control || sp.health,
+      power: sp.power || sp.memory || sp.audio || sp.battery,
+      build: sp.build || sp.durability || sp.sizing || sp.health,
+      ai: sp.ai || sp.productivity || sp.ecosystem || sp.connectivity
     };
     return fallbackMap[key] || '—';
   }

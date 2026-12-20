@@ -65,15 +65,15 @@ export const BUNDLE_OFFER_PRESETS = [
     id: 'bundle-buds',
     label: 'Galaxy Buds Bundle Savings',
     defaultAmount: 30,
-    requires: (cats) => (cats.has('phones') || cats.has('tablets')) && cats.has('earbuds'),
-    hint: 'Phone or Tab + Galaxy Buds'
+    requires: (cats) => (cats.has('phones') || cats.has('tablets') || cats.has('galaxybooks')) && cats.has('earbuds'),
+    hint: 'Phone, Tab, or Galaxy Book + Galaxy Buds'
   },
   {
     id: 'bundle-watch',
-    label: 'Galaxy Watch Bundle Savings',
+    label: 'Galaxy Watch / Ring Bundle Savings',
     defaultAmount: 50,
-    requires: (cats) => (cats.has('phones') || cats.has('tablets')) && cats.has('smartwatches'),
-    hint: 'Phone or Tab + Galaxy Watch'
+    requires: (cats) => (cats.has('phones') || cats.has('tablets') || cats.has('galaxybooks')) && (cats.has('smartwatches') || cats.has('ring')),
+    hint: 'Phone, Tab, or Book + Watch or Ring'
   },
   {
     id: 'bundle-ecosystem-3',

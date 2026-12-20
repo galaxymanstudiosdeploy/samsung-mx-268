@@ -1,7 +1,6 @@
 /* ==========================================================================
-   Samsung x Best Buy Executive Advisory Design System — Tokens (70/30 Brand Mix)
-   70% Samsung Precision Navy & Titanium · 30% Best Buy Cobalt & Signature Yellow
-   Sharper modern architectural geometry for Galaxy S Tablet (Portrait & Landscape)
+   Samsung One UI 9 Unified Design System — Tokens
+   Frosted Glass-Mirror Layering · Spatial Depth · 70% Samsung / 30% Best Buy #268
    ========================================================================== */
 
 :root {
@@ -10,21 +9,21 @@
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Fluid Type Scale */
-  --text-xs: clamp(0.74rem, 0.71rem + 0.13vw, 0.8rem);
-  --text-sm: clamp(0.84rem, 0.8rem + 0.15vw, 0.91rem);
+  --text-xs: clamp(0.74rem, 0.71rem + 0.12vw, 0.8rem);
+  --text-sm: clamp(0.84rem, 0.8rem + 0.14vw, 0.91rem);
   --text-base: clamp(0.94rem, 0.91rem + 0.14vw, 1rem);
   --text-lg: clamp(1.06rem, 1rem + 0.24vw, 1.18rem);
-  --text-xl: clamp(1.22rem, 1.14rem + 0.4vw, 1.44rem);
-  --text-2xl: clamp(1.5rem, 1.32rem + 0.72vw, 1.96rem);
-  --text-3xl: clamp(1.85rem, 1.56rem + 1.05vw, 2.45rem);
+  --text-xl: clamp(1.22rem, 1.14rem + 0.38vw, 1.44rem);
+  --text-2xl: clamp(1.5rem, 1.32rem + 0.72vw, 1.98rem);
+  --text-3xl: clamp(1.86rem, 1.56rem + 1.05vw, 2.48rem);
 
-  /* Sharper Modern Architectural Geometry (Less Rounded, Serious Retail Tone) */
-  --radius-sm: 3px;
-  --radius-md: 4px;
-  --radius-lg: 6px;
-  --radius-card: 8px;
-  --radius-panel: 10px;
-  --radius-pill: 4px;
+  /* Unified One UI 9 Continuous Squircle Geometry (Modern, Serious, Cohesive) */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 13px;
+  --radius-card: 16px;
+  --radius-panel: 20px;
+  --radius-pill: 10px;
 
   /* Spacing Scale */
   --space-1: 4px;
@@ -37,113 +36,126 @@
   --space-10: 40px;
 
   /* Touch & Tablet Ergonomics */
-  --touch-min: 46px;
-  --rail-width: 88px;
-  --rail-width-wide: 238px;
-  --bottom-nav-height: 74px;
+  --touch-min: 44px;
+  --rail-width: 84px;
+  --rail-width-wide: 236px;
+  --bottom-nav-height: 76px;
   --topbar-height: 66px;
-  --inspector-width: 404px;
+  --inspector-width: 410px;
 
-  /* Motion */
-  --ease-oneui: cubic-bezier(0.2, 0.9, 0.3, 1);
-  --dur-fast: 140ms;
-  --dur-base: 220ms;
-  --dur-slow: 320ms;
+  /* One UI 9 Spatial Motion */
+  --ease-oneui: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-base: 240ms;
+  --dur-slow: 340ms;
 
-  /* 70% Samsung / 30% Best Buy Brand Anchors */
+  /* Brand Anchors (70% Samsung / 30% Best Buy) */
   --samsung-navy: #1428A0;
-  --samsung-midnight: #0A1124;
-  --samsung-slate: #1C2742;
+  --samsung-midnight: #081024;
+  --samsung-sapphire: #1E3A8A;
   --bby-blue: #0046BE;
   --bby-yellow: #FFF200;
   --bby-yellow-deep: #F0D600;
   --bby-ink: #0A1220;
-  --galaxy-ai-grad: linear-gradient(125deg, #0A1124 0%, #1428A0 62%, #0046BE 100%);
+  --galaxy-ai-grad: linear-gradient(128deg, #081024 0%, #1428A0 58%, #0046BE 100%);
 
-  /* Executive Tier Accent Tokens */
+  /* Tier Accent Palette */
   --tier-a: #0F766E;
-  --tier-a-soft: rgba(15, 118, 110, 0.11);
+  --tier-a-soft: rgba(15, 118, 110, 0.12);
   --tier-s: #1428A0;
-  --tier-s-soft: rgba(20, 40, 160, 0.11);
+  --tier-s-soft: rgba(20, 40, 160, 0.12);
   --tier-z: #5B21B6;
-  --tier-z-soft: rgba(91, 33, 182, 0.11);
+  --tier-z-soft: rgba(91, 33, 182, 0.12);
   --tier-fe: #0046BE;
-  --tier-fe-soft: rgba(0, 70, 190, 0.11);
+  --tier-fe-soft: rgba(0, 70, 190, 0.12);
   --tier-lite: #334155;
-  --tier-lite-soft: rgba(51, 65, 85, 0.11);
+  --tier-lite-soft: rgba(51, 65, 85, 0.12);
   --tier-regular: #0369A1;
-  --tier-regular-soft: rgba(3, 105, 161, 0.11);
+  --tier-regular-soft: rgba(3, 105, 161, 0.12);
   --tier-pro: #4C1D95;
-  --tier-pro-soft: rgba(76, 29, 149, 0.11);
+  --tier-pro-soft: rgba(76, 29, 149, 0.12);
   --tier-on: #C2410C;
-  --tier-on-soft: rgba(194, 65, 12, 0.11);
+  --tier-on-soft: rgba(194, 65, 12, 0.12);
   --tier-classic: #374151;
-  --tier-classic-soft: rgba(55, 65, 81, 0.12);
+  --tier-classic-soft: rgba(55, 65, 81, 0.13);
   --tier-ultra: #B93815;
-  --tier-ultra-soft: rgba(185, 56, 21, 0.12);
+  --tier-ultra-soft: rgba(185, 56, 21, 0.13);
 }
 
 /* ==========================================================================
-   Light Theme — Executive Showroom Precision (Default)
+   One UI 9 Light — Frosted Glass Showroom Mode
    ========================================================================== */
 :root,
 [data-theme='light'] {
   color-scheme: light;
-  --bg-canvas: #ECEFF4;
-  --bg-surface: #FFFFFF;
-  --bg-surface-elevated: #FFFFFF;
-  --bg-surface-subtle: #F3F5F9;
-  --bg-nav: rgba(255, 255, 255, 0.96);
-  --bg-overlay: rgba(8, 13, 26, 0.48);
+  --bg-canvas: #E9EEF6;
+  --bg-ambient:
+    radial-gradient(900px 520px at 14% -6%, rgba(20, 40, 160, 0.11) 0%, rgba(20, 40, 160, 0) 64%),
+    radial-gradient(760px 460px at 92% 8%, rgba(0, 70, 190, 0.09) 0%, rgba(0, 70, 190, 0) 62%),
+    radial-gradient(640px 440px at 50% 100%, rgba(255, 242, 0, 0.06) 0%, rgba(255, 242, 0, 0) 70%);
+  --bg-surface: rgba(255, 255, 255, 0.78);
+  --bg-surface-elevated: rgba(255, 255, 255, 0.9);
+  --bg-surface-subtle: rgba(235, 240, 248, 0.72);
+  --bg-nav: rgba(255, 255, 255, 0.76);
+  --bg-overlay: rgba(8, 13, 26, 0.46);
+
+  --glass-blur: blur(22px) saturate(165%);
+  --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 0 0 1px rgba(255, 255, 255, 0.35);
 
   --text-primary: #0B1222;
-  --text-secondary: #434E60;
-  --text-tertiary: #6B778B;
+  --text-secondary: #435066;
+  --text-tertiary: #6C7A92;
   --text-on-accent: #FFFFFF;
 
-  --border-subtle: rgba(11, 18, 34, 0.12);
-  --border-strong: rgba(11, 18, 34, 0.24);
+  --border-subtle: rgba(15, 28, 60, 0.11);
+  --border-strong: rgba(15, 28, 60, 0.22);
 
   --accent-primary: #1428A0;
   --accent-primary-hover: #0046BE;
-  --accent-primary-soft: rgba(20, 40, 160, 0.1);
+  --accent-primary-soft: rgba(20, 40, 160, 0.11);
   --accent-brand: #1428A0;
 
-  --shadow-sm: 0 1px 3px rgba(10, 17, 36, 0.06);
-  --shadow-md: 0 4px 14px rgba(10, 17, 36, 0.07), 0 1px 2px rgba(10, 17, 36, 0.05);
-  --shadow-lg: 0 14px 32px rgba(10, 17, 36, 0.14);
+  --shadow-sm: 0 2px 10px rgba(10, 17, 36, 0.05), var(--glass-specular);
+  --shadow-md: 0 10px 26px rgba(10, 17, 36, 0.08), 0 2px 6px rgba(10, 17, 36, 0.04), var(--glass-specular);
+  --shadow-lg: 0 20px 44px rgba(10, 17, 36, 0.14), var(--glass-specular);
 }
 
 /* ==========================================================================
-   Dark Theme — Samsung OLED Executive Console
+   One UI 9 Dark — OLED Obsidian Glass-Mirror Mode
    ========================================================================== */
 [data-theme='dark'] {
   color-scheme: dark;
-  --bg-canvas: #060911;
-  --bg-surface: #0F1522;
-  --bg-surface-elevated: #141C2D;
-  --bg-surface-subtle: #182135;
-  --bg-nav: rgba(12, 17, 29, 0.96);
-  --bg-overlay: rgba(0, 0, 0, 0.72);
+  --bg-canvas: #050811;
+  --bg-ambient:
+    radial-gradient(900px 520px at 16% -8%, rgba(20, 40, 160, 0.28) 0%, rgba(20, 40, 160, 0) 64%),
+    radial-gradient(760px 460px at 90% 10%, rgba(0, 70, 190, 0.2) 0%, rgba(0, 70, 190, 0) 60%),
+    radial-gradient(620px 420px at 50% 105%, rgba(59, 130, 246, 0.1) 0%, rgba(59, 130, 246, 0) 68%);
+  --bg-surface: rgba(16, 23, 38, 0.72);
+  --bg-surface-elevated: rgba(21, 30, 49, 0.88);
+  --bg-surface-subtle: rgba(28, 39, 62, 0.65);
+  --bg-nav: rgba(13, 19, 33, 0.78);
+  --bg-overlay: rgba(2, 5, 12, 0.72);
+
+  --glass-blur: blur(24px) saturate(175%);
+  --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
 
   --text-primary: #F4F7FC;
-  --text-secondary: #A6B3C7;
-  --text-tertiary: #73829C;
+  --text-secondary: #A9B7CE;
+  --text-tertiary: #7586A3;
   --text-on-accent: #FFFFFF;
 
   --border-subtle: rgba(255, 255, 255, 0.11);
   --border-strong: rgba(255, 255, 255, 0.22);
 
-  --accent-primary: #3B82F6;
-  --accent-primary-hover: #60A5FA;
-  --accent-primary-soft: rgba(59, 130, 246, 0.16);
-  --accent-brand: #5B8CFF;
+  --accent-primary: #4B8BFF;
+  --accent-primary-hover: #73A5FF;
+  --accent-primary-soft: rgba(75, 139, 255, 0.18);
+  --accent-brand: #6398FF;
 
-  --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.36);
-  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.45);
-  --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.64);
+  --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.36), var(--glass-specular);
+  --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.48), var(--glass-specular);
+  --shadow-lg: 0 24px 52px rgba(0, 0, 0, 0.65), var(--glass-specular);
 
-  /* Crisp OLED readability for tiers */
   --tier-a: #2DD4BF;
   --tier-a-soft: rgba(45, 212, 191, 0.16);
   --tier-s: #5B9BFF;

@@ -116,6 +116,14 @@ export function getNavIcon(name) {
     basket: `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M6 8h12l-1 12H7L6 8Z"/>
       <path d="M9 8V6a3 3 0 0 1 6 0v2"/>
+    </svg>`,
+    laptop: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="4" y="4.5" width="16" height="11.5" rx="2"/>
+      <path d="M2 18.5h20"/>
+    </svg>`,
+    ring: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="7.5"/>
+      <circle cx="12" cy="12" r="4.2" stroke-opacity="0.55"/>
     </svg>`
   };
   return icons[name] || icons.hub;
@@ -204,6 +212,44 @@ export function getDeviceSilhouette(type) {
       <circle cx="48" cy="48" r="19" stroke="currentColor" stroke-width="2.6"/>
       <rect x="76" y="42" width="5" height="12" rx="2.5" fill="currentColor"/>
       <path d="M48 37v11l8 4" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+    </svg>`,
+    'book-base': `<svg width="112" height="84" viewBox="0 0 128 96" fill="none" aria-hidden="true">
+      <rect x="20" y="16" width="88" height="54" rx="6" stroke="currentColor" stroke-width="3" fill="currentColor" fill-opacity="0.09"/>
+      <path d="M10 74h108l-4 7H14l-4-7Z" stroke="currentColor" stroke-width="2.6" fill="currentColor" fill-opacity="0.14"/>
+      <rect x="54" y="74" width="20" height="3" rx="1.5" fill="currentColor" fill-opacity="0.5"/>
+    </svg>`,
+    'book-pro': `<svg width="114" height="84" viewBox="0 0 128 96" fill="none" aria-hidden="true">
+      <rect x="18" y="14" width="92" height="56" rx="5" stroke="currentColor" stroke-width="3" fill="currentColor" fill-opacity="0.12"/>
+      <rect x="26" y="22" width="76" height="40" rx="2" fill="currentColor" fill-opacity="0.1"/>
+      <path d="M8 74h112l-3 6H11l-3-6Z" stroke="currentColor" stroke-width="2.6" fill="currentColor" fill-opacity="0.18"/>
+    </svg>`,
+    'book-360': `<svg width="114" height="84" viewBox="0 0 128 96" fill="none" aria-hidden="true">
+      <path d="M24 68 62 18l40 50H24Z" stroke="currentColor" stroke-width="3" stroke-linejoin="round" fill="currentColor" fill-opacity="0.1"/>
+      <path d="M84 56 112 28l4 4-28 28-6 2 2-6Z" fill="currentColor" fill-opacity="0.85"/>
+    </svg>`,
+    'book-ultra': `<svg width="116" height="84" viewBox="0 0 128 96" fill="none" aria-hidden="true">
+      <rect x="14" y="12" width="100" height="58" rx="6" stroke="currentColor" stroke-width="3.2" fill="currentColor" fill-opacity="0.14"/>
+      <path d="M30 48l16-16 14 12 20-20 16 24H30Z" fill="currentColor" fill-opacity="0.22"/>
+      <path d="M6 74h116l-4 7H10l-4-7Z" stroke="currentColor" stroke-width="2.8" fill="currentColor" fill-opacity="0.2"/>
+    </svg>`,
+    'book-edge': `<svg width="114" height="84" viewBox="0 0 128 96" fill="none" aria-hidden="true">
+      <rect x="18" y="15" width="92" height="55" rx="6" stroke="currentColor" stroke-width="3" fill="currentColor" fill-opacity="0.1"/>
+      <path d="M64 26l4 10 10 4-10 4-4 10-4-10-10-4 10-4 4-10Z" fill="currentColor" fill-opacity="0.65"/>
+      <path d="M10 74h108l-4 6H14l-4-6Z" stroke="currentColor" stroke-width="2.6" fill="currentColor" fill-opacity="0.16"/>
+    </svg>`,
+    'ring-titanium': `<svg width="92" height="84" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+      <ellipse cx="48" cy="50" rx="28" ry="20" stroke="currentColor" stroke-width="9" fill="none"/>
+      <ellipse cx="48" cy="50" rx="28" ry="20" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="2" fill="none"/>
+      <circle cx="38" cy="67" r="2.2" fill="currentColor"/>
+      <circle cx="48" cy="69" r="2.2" fill="currentColor"/>
+      <circle cx="58" cy="67" r="2.2" fill="currentColor"/>
+    </svg>`,
+    'ring-kit': `<svg width="96" height="84" viewBox="0 0 112 96" fill="none" aria-hidden="true">
+      <rect x="16" y="18" width="80" height="60" rx="10" stroke="currentColor" stroke-width="2.8" fill="currentColor" fill-opacity="0.08"/>
+      <circle cx="36" cy="40" r="8" stroke="currentColor" stroke-width="2.6"/>
+      <circle cx="56" cy="40" r="9.5" stroke="currentColor" stroke-width="2.6"/>
+      <circle cx="78" cy="40" r="11" stroke="currentColor" stroke-width="2.6"/>
+      <line x1="28" y1="64" x2="84" y2="64" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-opacity="0.55"/>
     </svg>`
   };
   return svgs[type] || svgs['phone-s'];

@@ -52,26 +52,30 @@ import {
 } from './services/floorStore.js';
 
 const RAIL_NAV_ITEMS = [
-  { id: 'hub', label: 'MX Hub', shortLabel: 'Hub', icon: 'hub' },
-  { id: 'phones', label: 'Phones', shortLabel: 'Phones', icon: 'phone' },
-  { id: 'tablets', label: 'Tablets', shortLabel: 'Tablets', icon: 'tablet' },
-  { id: 'earbuds', label: 'Earbuds', shortLabel: 'Buds', icon: 'earbuds' },
-  { id: 'smartwatches', label: 'Smartwatches', shortLabel: 'Watches', icon: 'watch' },
-  { id: 'basket', label: 'Basket Builder', shortLabel: 'Basket', icon: 'basket' },
-  { id: 'qualifier', label: 'Find Match', shortLabel: 'Match', icon: 'spark' },
-  { id: 'compare', label: 'Compare', shortLabel: 'Compare', icon: 'compare' },
-  { id: 'prices', label: 'Price Board', shortLabel: 'Prices', icon: 'price' },
-  { id: 'photos', label: 'Photo Studio', shortLabel: 'Photos', icon: 'photo' },
-  { id: 'system', label: 'Style System', shortLabel: 'Style', icon: 'system' }
+  { id: 'hub', label: 'MX Hub', shortLabel: 'Hub', icon: 'hub', section: 'Portfolio' },
+  { id: 'phones', label: 'Phones', shortLabel: 'Phones', icon: 'phone', section: 'Portfolio' },
+  { id: 'tablets', label: 'Tablets', shortLabel: 'Tablets', icon: 'tablet', section: 'Portfolio' },
+  { id: 'galaxybooks', label: 'Galaxy Books', shortLabel: 'Books', icon: 'laptop', section: 'Portfolio' },
+  { id: 'earbuds', label: 'Earbuds', shortLabel: 'Buds', icon: 'earbuds', section: 'Portfolio' },
+  { id: 'smartwatches', label: 'Smartwatches', shortLabel: 'Watch', icon: 'watch', section: 'Portfolio' },
+  { id: 'ring', label: 'Galaxy Ring', shortLabel: 'Ring', icon: 'ring', section: 'Portfolio' },
+  { id: 'basket', label: 'Basket Builder', shortLabel: 'Basket', icon: 'basket', section: 'Advisory Tools' },
+  { id: 'qualifier', label: 'Device Advisor', shortLabel: 'Advisor', icon: 'spark', section: 'Advisory Tools' },
+  { id: 'compare', label: 'Compare', shortLabel: 'Compare', icon: 'compare', section: 'Advisory Tools' },
+  { id: 'prices', label: 'Price Board', shortLabel: 'Prices', icon: 'price', section: 'Advisory Tools' },
+  { id: 'photos', label: 'Photo Studio', shortLabel: 'Photos', icon: 'photo', section: 'Advisory Tools' },
+  { id: 'system', label: 'One UI 9 System', shortLabel: 'System', icon: 'system', section: 'Advisory Tools' }
 ];
 
-// Portrait Bottom Dock stays a clean 6-tab bar; Tools opens Basket / Find Match / Compare / Price Board / Photo Studio / Style System
+// Portrait One UI 9 Floating Glass Dock — all 6 MX Categories + Hub + Basket (Advisory Tools inside sub-bar)
 const DOCK_NAV_ITEMS = [
   { id: 'hub', shortLabel: 'Hub', icon: 'hub' },
   { id: 'phones', shortLabel: 'Phones', icon: 'phone' },
   { id: 'tablets', shortLabel: 'Tablets', icon: 'tablet' },
+  { id: 'galaxybooks', shortLabel: 'Books', icon: 'laptop' },
   { id: 'earbuds', shortLabel: 'Buds', icon: 'earbuds' },
-  { id: 'smartwatches', shortLabel: 'Watches', icon: 'watch' },
+  { id: 'smartwatches', shortLabel: 'Watch', icon: 'watch' },
+  { id: 'ring', shortLabel: 'Ring', icon: 'ring' },
   { id: 'basket', shortLabel: 'Basket', icon: 'basket', matchRoutes: ['basket', 'qualifier', 'compare', 'prices', 'photos', 'system'] }
 ];
 
@@ -435,9 +439,16 @@ function navigateTo(route, { filter = 'all', selectClassId = null } = {}) {
 }
 
 function renderNavigation() {
+  let lastSection = '';
   els.railNav.innerHTML = RAIL_NAV_ITEMS.map((item) => {
     const active = state.route === item.id ? 'is-active' : '';
+    const sectionHeader =
+      item.section && item.section !== lastSection
+        ? `<div class="rail-section-label">${escapeHtml(item.section)}</div>`
+        : '';
+    lastSection = item.section || lastSection;
     return `
+      ${sectionHeader}
       <button class="rail-btn ${active}" type="button" data-route="${item.id}" aria-current="${active ? 'page' : 'false'}">
         ${getNavIcon(item.icon)}
         <span class="rail-label">${item.label}</span>
@@ -460,12 +471,12 @@ function renderNavigation() {
 function renderTopbarHeader() {
   const cfg = getBestBuyConfig();
   if (state.route === 'hub') {
-    els.topbarEyebrow.textContent = `Samsung Experience Consultant · Best Buy #${cfg.storeId}`;
+    els.topbarEyebrow.textContent = `Samsung MX · Best Buy #${cfg.storeId}`;
     els.topbarTitle.textContent = 'MX Advisory Hub';
     return;
   }
   if (state.route === 'basket') {
-    els.topbarEyebrow.textContent = `Official Customer Estimate · Concord, NC (7.00% Tax)`;
+    els.topbarEyebrow.textContent = 'Concord, NC · 7.00% Sales Tax';
     els.topbarTitle.textContent = 'Customer Basket Builder';
     return;
   }
@@ -475,29 +486,29 @@ function renderTopbarHeader() {
     return;
   }
   if (state.route === 'compare') {
-    els.topbarEyebrow.textContent = `Side-by-Side Technical Comparison · Store #${cfg.storeId}`;
+    els.topbarEyebrow.textContent = `Side-by-Side · Store #${cfg.storeId}`;
     els.topbarTitle.textContent = 'Compare Galaxy Devices';
     return;
   }
   if (state.route === 'prices') {
-    els.topbarEyebrow.textContent = `Best Buy #${cfg.storeId} Weekly Pricing & Inventory`;
+    els.topbarEyebrow.textContent = `Best Buy #${cfg.storeId} · Weekly Pricing`;
     els.topbarTitle.textContent = 'Price & Stock Board';
     return;
   }
   if (state.route === 'photos') {
-    els.topbarEyebrow.textContent = 'Samsung Product Imagery · Local Asset Library';
+    els.topbarEyebrow.textContent = 'Samsung Imagery · Local Library';
     els.topbarTitle.textContent = 'Photo Studio';
     return;
   }
   if (state.route === 'system') {
-    els.topbarEyebrow.textContent = 'Samsung × Best Buy Design System (70/30)';
-    els.topbarTitle.textContent = 'Brand & Layout System';
+    els.topbarEyebrow.textContent = 'Samsung One UI 9 × BBY #268';
+    els.topbarTitle.textContent = 'One UI 9 Design System';
     return;
   }
   const cat = findCategory(state.route);
   if (cat) {
     els.topbarEyebrow.textContent = `SAMSUNG · ${cat.eyebrow}`;
-    els.topbarTitle.textContent = `Galaxy ${cat.name}`;
+    els.topbarTitle.textContent = cat.id === 'galaxybooks' || cat.id === 'ring' ? cat.name : `Galaxy ${cat.name}`;
   }
 }
 
@@ -1387,9 +1398,9 @@ function renderStyleSystemView() {
 
     <div class="section-header">
       <div>
-        <h2 class="section-title">One UI Adaptive Style System</h2>
+        <h2 class="section-title">Samsung One UI 9 Adaptive Design System</h2>
         <p class="section-sub">
-          Visual foundation built for Samsung Galaxy S Tablets—rotate your tablet anytime to test real-time portrait and landscape layout adaptation.
+          Unified frosted glass-mirror layering, specular depth, and 70% Samsung / 30% Best Buy #268 brand precision for your Galaxy S Tablet.
         </p>
       </div>
     </div>
@@ -2146,7 +2157,7 @@ let weeklySyncStatusHtml = '';
 
 function buildAntigravityWeeklyPrompt() {
   const cfg = getBestBuyConfig();
-  return `Look up today's active Best Buy US sale prices and promos for our Samsung MX lineup (Galaxy A16/A36/A56 5G, S26/S26+/S26 Ultra, Z Flip8/Fold8/Fold8 Ultra, Tab S10 Lite/A11/A11+/S10 FE/S10 FE+/S11/S11 Ultra, Buds4/Buds4 Pro/Buds FE/Buds On, Watch9 40mm & 44mm, Watch8 Classic 46mm, Watch Ultra2 47mm) and update C:\\Users\\stank\\.gemini\\antigravity\\scratch\\samsung-mx-sales-companion\\assets\\products\\floor-sheet.json with today's checkedDate and current tierPricing for Best Buy Store #${cfg.storeId}.`;
+  return `Look up today's active Best Buy US sale prices and promos for our Samsung MX lineup (Galaxy A17 5G, A37 5G, S26/S26+/S26 Ultra, Z Flip8/Fold8/Fold8 Ultra, Tab S10 Lite/A11/A11+/S10 FE/S10 FE+/S11/S11 Ultra, Galaxy Book6/Book6 Pro/Book5 Pro 360/Book6 Ultra/Book Edge, Buds4/Buds4 Pro/Buds FE/Buds On, Watch9 40mm & 44mm, Watch8 Classic 46mm, Watch Ultra2 47mm, and Galaxy Ring) and update C:\\Users\\stank\\.gemini\\antigravity\\scratch\\samsung-mx-sales-companion\\assets\\products\\floor-sheet.json with today's checkedDate and current tierPricing for Best Buy Store #${cfg.storeId}.`;
 }
 
 function renderWeeklySyncModalBody() {

@@ -301,12 +301,13 @@ export function buildColorPhotoKey(modelId, colorName) {
 
 export function computeVariantBaseMsrp(model, sel) {
   const v = model.variants || {};
+  let price = typeof model.msrp === 'number' ? model.msrp : 0;
+
   if (v.storage && sel.storage) {
     const match = v.storage.find((s) => s.label === sel.storage);
-    if (match && typeof match.price === 'number') return match.price;
+    if (match && typeof match.price === 'number') price = match.price;
   }
 
-  let price = typeof model.msrp === 'number' ? model.msrp : 0;
   if (v.sizes && sel.size) {
     const sm = v.sizes.find((s) => s.label === sel.size);
     if (sm && typeof sm.priceDelta === 'number') price += sm.priceDelta;
@@ -341,7 +342,10 @@ export function resolveModelVariant(model, selection = {}, forcedSize = null) {
   const variantKey = buildVariantKey(model.id, sel);
   const colorPhotoKey = buildColorPhotoKey(model.id, sel.color);
 
-  const tierOv = (floorSheetState.tierPricing || {})[tierKey] || {};
+  const tierOv =
+    (floorSheetState.tierPricing || {})[tierKey] ||
+    (floorSheetState.tierPricing || {})[model.id] ||
+    {};
   const varOv = (floorSheetState.variantOverrides || {})[variantKey] || {};
 
   const baseMsrp = computeVariantBaseMsrp(model, sel);

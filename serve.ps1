@@ -418,48 +418,52 @@ Write-Host "Press Ctrl+C to stop." -ForegroundColor DarkGray
 try {
   while ($Listener.IsListening) {
     $Context = $Listener.GetContext()
-    $RawPath = $Context.Request.Url.AbsolutePath
+    try {
+      $RawPath = $Context.Request.Url.AbsolutePath
 
-    if ($RawPath -like '/api/floor/*') {
-      $SubPath = $RawPath.Substring('/api/floor/'.Length).Trim('/')
-      Handle-FloorApi -Context $Context -SubPath $SubPath
-      continue
-    }
+      if ($RawPath -like '/api/floor/*') {
+        $SubPath = $RawPath.Substring('/api/floor/'.Length).Trim('/')
+        Handle-FloorApi -Context $Context -SubPath $SubPath
+        continue
+      }
 
-    if ($RawPath -like '/api/photos/*') {
-      $SubPath = $RawPath.Substring('/api/photos/'.Length).Trim('/')
-      Handle-PhotosApi -Context $Context -SubPath $SubPath
-      continue
-    }
+      if ($RawPath -like '/api/photos/*') {
+        $SubPath = $RawPath.Substring('/api/photos/'.Length).Trim('/')
+        Handle-PhotosApi -Context $Context -SubPath $SubPath
+        continue
+      }
 
-    if ($RawPath -like '/api/bestbuy/*') {
-      $SubPath = $RawPath.Substring('/api/bestbuy/'.Length).Trim('/')
-      Handle-BestBuyApi -Context $Context -SubPath $SubPath
-      continue
-    }
+      if ($RawPath -like '/api/bestbuy/*') {
+        $SubPath = $RawPath.Substring('/api/bestbuy/'.Length).Trim('/')
+        Handle-BestBuyApi -Context $Context -SubPath $SubPath
+        continue
+      }
 
-    $ReqPath = $RawPath.TrimStart('/')
-    if ([string]::IsNullOrWhiteSpace($ReqPath)) { $ReqPath = 'index.html' }
+      $ReqPath = $RawPath.TrimStart('/')
+      if ([string]::IsNullOrWhiteSpace($ReqPath)) { $ReqPath = 'index.html' }
 
-    $SafePath = Join-Path $Root ($ReqPath -replace '/', '\')
-    $FullRoot = [System.IO.Path]::GetFullPath($Root)
-    $FullTarget = [System.IO.Path]::GetFullPath($SafePath)
+      $SafePath = Join-Path $Root ($ReqPath -replace '/', '\')
+      $FullRoot = [System.IO.Path]::GetFullPath($Root)
+      $FullTarget = [System.IO.Path]::GetFullPath($SafePath)
 
-    if (-not $FullTarget.StartsWith($FullRoot, [System.StringComparison]::OrdinalIgnoreCase) -or -not (Test-Path $FullTarget -PathType Leaf)) {
-      $Context.Response.StatusCode = 404
-      $Bytes = [System.Text.Encoding]::UTF8.GetBytes("Not Found")
+      if (-not $FullTarget.StartsWith($FullRoot, [System.StringComparison]::OrdinalIgnoreCase) -or -not (Test-Path $FullTarget -PathType Leaf)) {
+        $Context.Response.StatusCode = 404
+        $Bytes = [System.Text.Encoding]::UTF8.GetBytes("Not Found")
+        $Context.Response.OutputStream.Write($Bytes, 0, $Bytes.Length)
+        $Context.Response.Close()
+        continue
+      }
+
+      $Ext = [System.IO.Path]::GetExtension($FullTarget).ToLowerInvariant()
+      $Context.Response.ContentType = if ($MimeTypes.ContainsKey($Ext)) { $MimeTypes[$Ext] } else { 'application/octet-stream' }
+      $Context.Response.Headers.Add('Cache-Control', 'no-cache')
+      $Bytes = [System.IO.File]::ReadAllBytes($FullTarget)
+      $Context.Response.ContentLength64 = $Bytes.Length
       $Context.Response.OutputStream.Write($Bytes, 0, $Bytes.Length)
       $Context.Response.Close()
-      continue
+    } catch {
+      try { $Context.Response.Abort() } catch {}
     }
-
-    $Ext = [System.IO.Path]::GetExtension($FullTarget).ToLowerInvariant()
-    $Context.Response.ContentType = if ($MimeTypes.ContainsKey($Ext)) { $MimeTypes[$Ext] } else { 'application/octet-stream' }
-    $Context.Response.Headers.Add('Cache-Control', 'no-cache')
-    $Bytes = [System.IO.File]::ReadAllBytes($FullTarget)
-    $Context.Response.ContentLength64 = $Bytes.Length
-    $Context.Response.OutputStream.Write($Bytes, 0, $Bytes.Length)
-    $Context.Response.Close()
   }
 } finally {
   $Listener.Stop()

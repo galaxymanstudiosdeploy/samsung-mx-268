@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mx-sales-studio-v14';
+const CACHE_NAME = 'mx-sales-studio-v15';
 const PRECACHE_URLS = [
   './',
   './index.html',

@@ -122,6 +122,48 @@ export const CLASS_BBY_RULES = {
     fallbackFilter: () => 'manufacturer=Samsung&active=true&search=Galaxy Watch Ultra',
     searchUrlQuery: 'Samsung Galaxy Watch Ultra 47mm',
     match: (name) => /\bgalaxy\s+watch/i.test(name) && /\bultra/i.test(name)
+  },
+  'book-standard': {
+    filter: () => 'manufacturer=Samsung&active=true&search=Galaxy Book6',
+    fallbackFilter: () => 'manufacturer=Samsung&active=true&search=Galaxy Book',
+    searchUrlQuery: 'Samsung Galaxy Book6 laptop',
+    match: (name) => /\bgalaxy\s+book/i.test(name) && !/\b(pro|ultra|360|edge)\b/i.test(name)
+  },
+  'book-pro': {
+    filter: () => 'manufacturer=Samsung&active=true&search=Galaxy Book6 Pro',
+    fallbackFilter: () => 'manufacturer=Samsung&active=true&search=Galaxy Book Pro',
+    searchUrlQuery: 'Samsung Galaxy Book6 Pro laptop',
+    match: (name) => /\bgalaxy\s+book/i.test(name) && /\bpro\b/i.test(name) && !/\b360\b/i.test(name)
+  },
+  'book-360': {
+    filter: () => 'manufacturer=Samsung&active=true&search=Galaxy Book Pro 360',
+    fallbackFilter: () => 'manufacturer=Samsung&active=true&search=Galaxy Book 360',
+    searchUrlQuery: 'Samsung Galaxy Book5 Pro 360',
+    match: (name) => /\bgalaxy\s+book/i.test(name) && /\b360\b/i.test(name)
+  },
+  'book-ultra': {
+    filter: () => 'manufacturer=Samsung&active=true&search=Galaxy Book6 Ultra',
+    fallbackFilter: () => 'manufacturer=Samsung&active=true&search=Galaxy Book Ultra',
+    searchUrlQuery: 'Samsung Galaxy Book6 Ultra',
+    match: (name) => /\bgalaxy\s+book/i.test(name) && /\bultra\b/i.test(name)
+  },
+  'book-edge': {
+    filter: () => 'manufacturer=Samsung&active=true&search=Galaxy Book Edge',
+    fallbackFilter: () => 'manufacturer=Samsung&active=true&search=Galaxy Book Edge',
+    searchUrlQuery: 'Samsung Galaxy Book Edge',
+    match: (name) => /\bgalaxy\s+book/i.test(name) && /\bedge\b/i.test(name)
+  },
+  'ring-titanium': {
+    filter: () => 'manufacturer=Samsung&active=true&search=Galaxy Ring',
+    fallbackFilter: () => 'manufacturer=Samsung&active=true&search=Galaxy Ring',
+    searchUrlQuery: 'Samsung Galaxy Ring',
+    match: (name) => /\bgalaxy\s+ring\b/i.test(name) && !/\bsizing\s+kit\b/i.test(name)
+  },
+  'ring-sizing-kit': {
+    filter: () => 'manufacturer=Samsung&active=true&search=Galaxy Ring Sizing Kit',
+    fallbackFilter: () => 'manufacturer=Samsung&active=true&search=Galaxy Ring Sizing Kit',
+    searchUrlQuery: 'Samsung Galaxy Ring Sizing Kit',
+    match: (name) => /\bgalaxy\s+ring\b/i.test(name) && /\bsizing\s+kit\b/i.test(name)
   }
 };
 

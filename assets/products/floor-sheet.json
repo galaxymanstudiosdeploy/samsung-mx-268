@@ -1,23 +1,27 @@
 {
   "version": 3,
-  "checkedDate": "Dec 14, 2026",
-  "updatedAt": "2026-12-14T22:50:00Z",
+  "checkedDate": "Dec 19, 2026",
+  "updatedAt": "2026-12-20T01:58:00Z",
   "tierPricing": {
     "galaxy-s26::256GB": {
       "salePrice": 849.99,
-      "promoNote": "Best Buy Holiday Deal · Dec 2026"
+      "promoNote": "Best Buy Holiday Deal · Dec 19"
     },
     "galaxy-s26::512GB": {
       "salePrice": 949.99,
-      "promoNote": "Best Buy Holiday Deal · Dec 2026"
+      "promoNote": "Best Buy Holiday Deal · Save $250"
     },
     "galaxy-s26-plus::256GB": {
       "salePrice": 1049.99,
-      "promoNote": "Best Buy Holiday Deal · Dec 2026"
+      "promoNote": "Best Buy Holiday Deal · Save $150"
     },
     "galaxy-s26-ultra::256GB": {
-      "salePrice": 1199.99,
-      "promoNote": "Best Buy Holiday Deal · Unlocked"
+      "salePrice": 997.49,
+      "promoNote": "Best Buy Last-Minute Deal · Save $402.50"
+    },
+    "galaxy-s26-ultra::512GB": {
+      "salePrice": 1187.49,
+      "promoNote": "Best Buy Last-Minute Deal · Save $412.50"
     },
     "galaxy-tab-s11-ultra::512GB": {
       "salePrice": 1099.99,
@@ -33,11 +37,23 @@
     },
     "galaxy-tab-a11-plus::128GB": {
       "salePrice": 199.99,
-      "promoNote": "Best Buy Holiday Deal · Dec 2026"
+      "promoNote": "Best Buy Holiday Deal · Save $80"
     },
     "galaxy-tab-a11-plus::256GB": {
       "salePrice": 279.99,
       "promoNote": "Best Buy Holiday Deal · Save $100"
+    },
+    "galaxy-book6::16\"::512GB": {
+      "salePrice": 1029.99,
+      "promoNote": "Best Buy Holiday Deal · Save $220"
+    },
+    "galaxy-book6-pro::14\"::512GB": {
+      "salePrice": 1299.99,
+      "promoNote": "Best Buy Last-Minute Deal · Save $500"
+    },
+    "galaxy-book-edge::16\"::512GB": {
+      "salePrice": 869.99,
+      "promoNote": "Best Buy Clearance · Save $580"
     },
     "galaxy-buds4-pro": {
       "salePrice": 209.99,
@@ -46,6 +62,10 @@
     "galaxy-watch8-classic::46mm::Wi-Fi / BT": {
       "salePrice": 349.99,
       "promoNote": "Best Buy Holiday Deal · Save $150"
+    },
+    "galaxy-ring": {
+      "salePrice": 379.99,
+      "promoNote": "Best Buy Holiday Promo · Size Before You Buy"
     }
   },
   "variantOverrides": {}

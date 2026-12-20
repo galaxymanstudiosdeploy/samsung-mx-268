@@ -1,6 +1,6 @@
 /**
  * Structured Side-by-Side Comparison Specs, Guided Customer Qualifier Flows,
- * and Galaxy Ecosystem Pairing Recommendations for Best Buy Store #268.
+ * and Galaxy Ecosystem Pairing Recommendations across all 6 Samsung MX categories.
  */
 
 export const COMPARE_ROW_LABELS = {
@@ -18,6 +18,13 @@ export const COMPARE_ROW_LABELS = {
     { key: 'build', label: 'Durability & Storage' },
     { key: 'productivity', label: 'DeX & Multitasking' }
   ],
+  galaxybooks: [
+    { key: 'display', label: 'Display & Form Factor' },
+    { key: 'processor', label: 'Processor & Graphics' },
+    { key: 'memory', label: 'Memory & Storage' },
+    { key: 'battery', label: 'Battery & Connectivity' },
+    { key: 'ecosystem', label: 'Galaxy Continuity & AI' }
+  ],
   earbuds: [
     { key: 'fit', label: 'Fit & Comfort Style' },
     { key: 'anc', label: 'Noise Cancellation' },
@@ -31,36 +38,36 @@ export const COMPARE_ROW_LABELS = {
     { key: 'health', label: 'Health & Wellness' },
     { key: 'battery', label: 'Endurance & GPS' },
     { key: 'connectivity', label: 'Connectivity' }
+  ],
+  ring: [
+    { key: 'build', label: 'Material & Durability' },
+    { key: 'health', label: 'Sensors & Sleep Tracking' },
+    { key: 'battery', label: 'Battery & Charging Case' },
+    { key: 'sizing', label: 'Sizing & Fit Program' },
+    { key: 'ai', label: 'Subscription & Ecosystem' }
   ]
 };
 
 export const MODEL_COMPARE_SPECS = {
-  // PHONES
-  'galaxy-a16-5g': {
-    display: '6.7" Super AMOLED · 90Hz',
-    camera: '50MP Main + 5MP Ultra-Wide + 2MP Macro',
-    power: '5,000mAh All-Day · 25W Fast Charge',
-    build: 'Slim Everyday Body · microSD Expandable',
-    ai: 'Circle to Search · 6 Generations OS Upgrades'
+  // PHONES (A17, A37, S26, Z8)
+  'galaxy-a17-5g': {
+    display: '6.7" FHD+ Super AMOLED · 90Hz · Gorilla Glass',
+    camera: '50MP OIS Main + 5MP Ultra-Wide + 2MP Macro · 13MP Front',
+    power: 'Exynos 1330 · 5,000mAh · 25W Fast Charge',
+    build: 'IP54 Dust/Splash · Side Fingerprint · microSD up to 2TB',
+    ai: 'Circle to Search · 6 Generations OS & Security Upgrades'
   },
-  'galaxy-a36-5g': {
-    display: '6.7" Super AMOLED · 120Hz · Vision Booster',
-    camera: '50MP OIS Main + Ultra-Wide + Macro',
-    power: '5,000mAh · 45W Super Fast Charge',
-    build: 'Gorilla Glass Victus+ · IP67 Water/Dust',
+  'galaxy-a37-5g': {
+    display: '6.7" FHD+ Super AMOLED · 120Hz · Vision Booster',
+    camera: '50MP OIS HDR Main + Ultra-Wide + Macro · 12MP Front',
+    power: 'Exynos 1480 · 5,000mAh · 45W Super Fast Charge',
+    build: 'Gorilla Glass Victus+ · Flagship IP68 Water & Dust',
     ai: 'Awesome Intelligence · Object Eraser · 6 OS Upgrades'
-  },
-  'galaxy-a56-5g': {
-    display: '6.7" Super AMOLED · 120Hz · High Brightness',
-    camera: '50MP OIS + 12MP Ultra-Wide · Enhanced Nightography',
-    power: '5,000mAh · 45W Super Fast Charge · Vapor Cooling',
-    build: 'Brushed Metal Frame · IP67 Water/Dust',
-    ai: 'Awesome Intelligence · Best Face · 6 OS Upgrades'
   },
   'galaxy-s26': {
     display: 'Compact Dynamic AMOLED 2X · 1–120Hz Adaptive',
     camera: 'Pro 50MP Triple Camera + 3x Optical Telephoto',
-    power: 'Flagship Snapdragon/Exynos Silicon · All-Day',
+    power: 'Flagship Silicon · All-Day Battery',
     build: 'Armor Aluminum · IP68 · Pocket-Friendly Flagship',
     ai: 'Full Galaxy AI Suite · Live Translate · 7 OS Upgrades'
   },
@@ -151,6 +158,43 @@ export const MODEL_COMPARE_SPECS = {
     productivity: 'Laptop-Class Samsung DeX Workstation + Multi-Control'
   },
 
+  // GALAXY BOOK PCs
+  'galaxy-book6': {
+    display: '14" or 16" IPS LED Touch Display · Thin Aluminum Body',
+    processor: 'Intel Core Ultra 5 / Ultra 7 (Series 3) · Intel Graphics',
+    memory: '16GB–32GB RAM · 512GB / 1TB PCIe SSD',
+    battery: 'All-Day Unplugged Endurance · USB-C Fast Charge',
+    ecosystem: 'Copilot+ PC · Quick Share · Multi Control · Phone Link'
+  },
+  'galaxy-book6-pro': {
+    display: '14" or 16" 3K 120Hz Dynamic AMOLED 2X Touch · Anti-Reflective',
+    processor: 'Intel Core Ultra 7 / X7 (Series 3) · Intel Arc GPU',
+    memory: '16GB–32GB LPDDR5X · 512GB / 1TB NVMe SSD',
+    battery: 'Up to 30-Hr Video Playback · Thunderbolt 4 · Wi-Fi 7',
+    ecosystem: 'Copilot+ PC · Second Screen w/ Tab S · Auto Switch Buds'
+  },
+  'galaxy-book5-pro-360': {
+    display: '16" WQXGA+ 120Hz AMOLED 360° Convertible + S Pen Included',
+    processor: 'Intel Core Ultra 7 (258V) · Intel Arc Integrated GPU',
+    memory: 'Up to 32GB LPDDR5X · 512GB / 1TB NVMe SSD',
+    battery: 'All-Day Convertible Stamina · Quad AKG Dolby Atmos',
+    ecosystem: 'Copilot+ PC · S Pen Ink & Markup · Multi Control'
+  },
+  'galaxy-book6-ultra': {
+    display: '16" 3K 120Hz Dynamic AMOLED 2X Touch · Creator Color Accuracy',
+    processor: 'Intel Core Ultra 7 / X9 + NVIDIA GeForce RTX 5060 / 5070',
+    memory: '32GB LPDDR5X · 1TB / 2TB High-Speed NVMe SSD',
+    battery: 'Vapor Chamber Cooling · High-Wattage USB-C · Wi-Fi 7',
+    ecosystem: 'Copilot+ AI Studio · Pro Video/3D · Full Galaxy Continuity'
+  },
+  'galaxy-book-edge': {
+    display: '14" or 16" 3K Dynamic AMOLED 2X Touch (2880×1800)',
+    processor: 'Qualcomm Snapdragon X Elite · Dedicated 45 TOPS NPU',
+    memory: '16GB LPDDR5X · 512GB / 1TB UFS Storage',
+    battery: 'Whisper-Quiet Efficiency · Instant Wake · Wi-Fi 7',
+    ecosystem: 'Copilot+ Native AI · Seamless Phone Link & Quick Share'
+  },
+
   // EARBUDS
   'galaxy-buds4': {
     fit: 'Ergonomic Open-Fit Stem · All-Day Comfort',
@@ -202,6 +246,22 @@ export const MODEL_COMPARE_SPECS = {
     health: 'Full Samsung Health + Multi-Sport / FTP Cycling Metrics',
     battery: 'Multi-Day Extreme Endurance · 10ATM + MIL-STD-810H · Dual GPS',
     connectivity: 'Built-in Standalone LTE Standard'
+  },
+
+  // GALAXY RING
+  'galaxy-ring': {
+    build: 'Concave Grade 5 Titanium · Featherlight 2.3g–3.0g · 10ATM & IP68',
+    health: '24/7 Sleep Staging · Skin Temp · Heart Rate · Energy Score',
+    battery: 'Up to 7 Days on 1 Charge + Illuminated Jewel Charging Case',
+    sizing: '9 Sizes (Sizes 5–13) via Best Buy Sizing Kit',
+    ai: 'ZERO Monthly Subscription Fee · Double-Pinch Camera/Alarm Gesture'
+  },
+  'galaxy-ring-sizing-kit': {
+    build: 'Official Samsung Molded Sample Bands (Sizes 5–13)',
+    health: 'Wear 24 Hours Overnight to Verify Snug Sensor Contact',
+    battery: 'No Charging Needed — Physical Fit Tester',
+    sizing: 'Required First Step if Unsure of Samsung Ring Size',
+    ai: '$10 Kit Eligible Toward Galaxy Ring Purchase at Best Buy'
   }
 };
 
@@ -211,12 +271,12 @@ export const QUALIFIER_STEPS = {
     options: [
       {
         id: 'phone-budget',
-        title: 'Best Value & Everyday Reliability',
-        desc: 'Great AMOLED screen, strong battery, approachable budget ($190–$500)',
-        primary: 'galaxy-a36-5g',
-        stepUp: 'galaxy-a56-5g',
-        budgetAlt: 'galaxy-a16-5g',
-        pitch: 'Galaxy A36 5G hits the sweet spot with 120Hz AMOLED, IP67 durability, and 6 OS upgrades—step up to A56 5G for the aluminum frame and upgraded Nightography.',
+        title: 'Best Value & Everyday 5G Reliability',
+        desc: 'Super AMOLED screen, 50MP OIS camera, approachable budget ($245–$450)',
+        primary: 'galaxy-a37-5g',
+        stepUp: 'galaxy-s26',
+        budgetAlt: 'galaxy-a17-5g',
+        pitch: 'Galaxy A17 5G covers every essential at $244.99 with 50MP OIS and microSD; step up to Galaxy A37 5G for 120Hz AMOLED, 45W charging, and flagship IP68 water resistance!',
         ecosystem: ['galaxy-buds3-fe', 'galaxy-watch9']
       },
       {
@@ -225,8 +285,8 @@ export const QUALIFIER_STEPS = {
         desc: 'Maximum zoom, anti-reflective screen, longest-lasting flagship',
         primary: 'galaxy-s26-ultra',
         stepUp: 'galaxy-s26-plus',
-        pitch: 'Galaxy S26 Ultra is the undisputed flagship with the 200MP quad telephoto, anti-reflective display, and built-in S Pen—and it is currently $200 off for 256GB.',
-        ecosystem: ['galaxy-buds4-pro', 'galaxy-watch-ultra2']
+        pitch: 'Galaxy S26 Ultra is an incredible holiday standout right now—$402.50 off ($997.49 for 256GB!) with 200MP quad telephoto, anti-reflective glass, and built-in S Pen.',
+        ecosystem: ['galaxy-buds4-pro', 'galaxy-ring']
       },
       {
         id: 'phone-balanced-flagship',
@@ -234,7 +294,7 @@ export const QUALIFIER_STEPS = {
         desc: 'Compact or large flagship feel without needing an S Pen',
         primary: 'galaxy-s26',
         stepUp: 'galaxy-s26-plus',
-        pitch: 'Galaxy S26 delivers full flagship performance and Galaxy AI in a pocketable frame (currently $150 off); step up to S26+ for the QHD+ display and bigger battery.',
+        pitch: 'Galaxy S26 delivers full flagship performance and Galaxy AI in a pocketable frame ($150 off right now); step up to S26+ for the QHD+ display and bigger battery.',
         ecosystem: ['galaxy-buds4', 'galaxy-watch9']
       },
       {
@@ -243,8 +303,8 @@ export const QUALIFIER_STEPS = {
         desc: 'Folds in half for small pockets, FlexWindow selfies & vlogging',
         primary: 'galaxy-z-flip8',
         stepUp: 'galaxy-z-fold8',
-        pitch: 'Galaxy Z Flip8 turns heads with its pocketable flip form factor and hands-free FlexCam—show FlexMode right on the floor table!',
-        ecosystem: ['galaxy-buds4-pro', 'galaxy-watch9']
+        pitch: 'Galaxy Z Flip8 turns heads with its pocketable flip form factor and hands-free FlexCam—demo FlexMode right on the floor display!',
+        ecosystem: ['galaxy-buds4-pro', 'galaxy-ring']
       },
       {
         id: 'phone-multitask-fold',
@@ -267,7 +327,7 @@ export const QUALIFIER_STEPS = {
         primary: 'galaxy-tab-a11-plus',
         stepUp: 'galaxy-tab-s10-lite',
         budgetAlt: 'galaxy-tab-a11',
-        pitch: 'Galaxy Tab A11+ gives an 11" 90Hz screen and quad speakers (currently $199.99 on sale); step up to Tab S10 Lite if they want an S Pen in the box.',
+        pitch: 'Galaxy Tab A11+ gives an 11" 90Hz screen and quad speakers ($199.99 holiday deal); step up to Tab S10 Lite or Tab S10 FE if they want an S Pen included.',
         ecosystem: ['galaxy-buds3-fe']
       },
       {
@@ -277,7 +337,7 @@ export const QUALIFIER_STEPS = {
         primary: 'galaxy-tab-s10-fe',
         stepUp: 'galaxy-tab-s10-fe-plus',
         pitch: 'Galaxy Tab S10 FE is the #1 student favorite—S Pen included in the box, IP68 durability, and $150 off right now ($349.99). Step up to FE+ for the 13.1" split-screen canvas.',
-        ecosystem: ['galaxy-buds4', 'galaxy-s26']
+        ecosystem: ['galaxy-buds4', 'galaxy-book6']
       },
       {
         id: 'tab-pro-laptop',
@@ -286,7 +346,7 @@ export const QUALIFIER_STEPS = {
         primary: 'galaxy-tab-s11',
         stepUp: 'galaxy-tab-s11-ultra',
         pitch: 'Galaxy Tab S11 brings Dynamic AMOLED 2X and flagship AI speed; step up to Tab S11 Ultra (14.6" OLED, 512GB currently $400 off!) for a true laptop replacement.',
-        ecosystem: ['galaxy-buds4-pro', 'galaxy-s26-ultra']
+        ecosystem: ['galaxy-buds4-pro', 'galaxy-book6-pro']
       },
       {
         id: 'tab-portable-pen',
@@ -294,8 +354,50 @@ export const QUALIFIER_STEPS = {
         desc: 'Grab-and-go reading, travel streaming, and quick S Pen notes',
         primary: 'galaxy-tab-s10-lite',
         stepUp: 'galaxy-tab-s10-fe',
-        pitch: 'Galaxy Tab S10 Lite keeps weight down with an included S Pen—and check the Tab S10 FE holiday deal ($349.99) for a huge IP68 + performance upgrade at a lower sale price!',
+        pitch: 'Galaxy Tab S10 Lite keeps weight down with an included S Pen—and point out Tab S10 FE on sale at $349.99 for IP68 and faster speed at a lower price!',
         ecosystem: ['galaxy-buds-on']
+      }
+    ]
+  },
+  galaxybooks: {
+    question: 'What kind of Windows PC workflow do they need?',
+    options: [
+      {
+        id: 'book-everyday',
+        title: 'Everyday Work, School & Great Value',
+        desc: 'Thin aluminum Copilot+ PC for Office, browsing, and classes',
+        primary: 'galaxy-book6',
+        stepUp: 'galaxy-book6-pro',
+        budgetAlt: 'galaxy-book-edge',
+        pitch: 'Galaxy Book6 delivers Intel Core Ultra Series 3 speed and instant Galaxy phone sync; check the Galaxy Book Edge clearance deal ($869.99, Save $580!) for a 3K AMOLED Copilot+ steal.',
+        ecosystem: ['galaxy-buds4', 'galaxy-tab-s10-fe']
+      },
+      {
+        id: 'book-pro-amoled',
+        title: 'Ultra-Thin Flagship 3K AMOLED & Max Battery',
+        desc: 'Executives, travelers & multitaskers wanting the best screen & stamina',
+        primary: 'galaxy-book6-pro',
+        stepUp: 'galaxy-book5-pro-360',
+        pitch: 'Galaxy Book6 Pro (14" 512GB) is $500 off right now at $1,299.99—3K 120Hz AMOLED Touch, Intel Core Ultra 7, and up to 30-hour endurance!',
+        ecosystem: ['galaxy-s26-ultra', 'galaxy-buds4-pro']
+      },
+      {
+        id: 'book-2in1',
+        title: '2-in-1 Convertible Touchscreen + S Pen',
+        desc: 'Flip into tablet mode for notes, drawing, signing PDFs, and demos',
+        primary: 'galaxy-book5-pro-360',
+        stepUp: 'galaxy-book6-pro',
+        pitch: 'Galaxy Book5 Pro 360 includes the S Pen in the box on a 16" WQXGA+ 360° AMOLED canvas—ideal for creatives and note-takers who want full Windows.',
+        ecosystem: ['galaxy-buds4-pro', 'galaxy-s26']
+      },
+      {
+        id: 'book-creator',
+        title: '4K Video Editing, 3D Design & RTX Gaming',
+        desc: 'Dedicated NVIDIA GeForce RTX 50-Series graphics + 32GB RAM',
+        primary: 'galaxy-book6-ultra',
+        stepUp: 'galaxy-book6-pro',
+        pitch: 'Galaxy Book6 Ultra packs discrete NVIDIA RTX 50-Series graphics and 32GB RAM into a sleek 16" 3K 120Hz AMOLED chassis—built to rival MacBook Pro 16".',
+        ecosystem: ['galaxy-tab-s11-ultra', 'galaxy-buds4-pro']
       }
     ]
   },
@@ -326,8 +428,8 @@ export const QUALIFIER_STEPS = {
         desc: 'Workouts, first wireless buds, strong bass at an easy price',
         primary: 'galaxy-buds3-fe',
         stepUp: 'galaxy-buds4',
-        pitch: 'Galaxy Buds FE gives locked-in comfort, punchy bass, and genuine ANC at an approachable price—an easy attach with any Galaxy A-series phone.',
-        ecosystem: ['galaxy-a36-5g', 'galaxy-tab-a11-plus']
+        pitch: 'Galaxy Buds FE gives locked-in comfort, punchy bass, and genuine ANC at an approachable price—an easy attach with any Galaxy A17 or A37.',
+        ecosystem: ['galaxy-a37-5g', 'galaxy-tab-a11-plus']
       },
       {
         id: 'buds-open-comfort',
@@ -336,7 +438,7 @@ export const QUALIFIER_STEPS = {
         primary: 'galaxy-buds-on',
         stepUp: 'galaxy-buds4',
         pitch: 'Galaxy Buds On solves ear-canal fatigue completely with a pressure-free open design that keeps customers aware of traffic, coworkers, or kids.',
-        ecosystem: ['galaxy-watch9', 'galaxy-s26']
+        ecosystem: ['galaxy-watch9', 'galaxy-ring']
       }
     ]
   },
@@ -350,7 +452,7 @@ export const QUALIFIER_STEPS = {
         primary: 'galaxy-watch9',
         stepUp: 'galaxy-watch8-classic',
         pitch: 'Galaxy Watch9 disappears on the wrist for 24/7 sleep & Energy Score tracking—match 40mm to smaller wrists and 44mm for a bigger display & battery, plus LTE if they run phone-free.',
-        ecosystem: ['galaxy-buds4', 'galaxy-s26']
+        ecosystem: ['galaxy-buds4', 'galaxy-ring']
       },
       {
         id: 'watch-classic',
@@ -369,6 +471,29 @@ export const QUALIFIER_STEPS = {
         stepUp: 'galaxy-watch8-classic',
         pitch: 'Galaxy Watch Ultra2 (47mm Titanium) is built for extreme conditions with 3,000-nit outdoor visibility, programmable Quick Button, dual-frequency GPS, and built-in LTE.',
         ecosystem: ['galaxy-buds4-pro', 'galaxy-s26-ultra']
+      }
+    ]
+  },
+  ring: {
+    question: 'How is the customer planning to wear Galaxy Ring?',
+    options: [
+      {
+        id: 'ring-sleep-health',
+        title: '24/7 Sleep & Health Without Wearing a Watch',
+        desc: 'Zero monthly subscription, 7-day battery, Grade 5 titanium comfort',
+        primary: 'galaxy-ring',
+        stepUp: 'galaxy-ring-sizing-kit',
+        pitch: 'Galaxy Ring wins every Oura comparison immediately: Grade 5 titanium, up to 7-day battery, and ZERO monthly subscription fees—if they don’t know their exact Samsung size yet, start with the $10 Sizing Kit!',
+        ecosystem: ['galaxy-s26-ultra', 'galaxy-buds4-pro']
+      },
+      {
+        id: 'ring-gift-sizing',
+        title: 'Unsure of Ring Size or Buying as a Gift',
+        desc: 'Use Best Buy’s "Size Before You Buy" test kit covering Sizes 5–13',
+        primary: 'galaxy-ring-sizing-kit',
+        stepUp: 'galaxy-ring',
+        pitch: 'Samsung Ring sizing differs from jewelry sizing—have them try the in-store sizer or grab the $10 Galaxy Ring Sizing Kit (applies toward their Ring purchase) so they test overnight comfort first.',
+        ecosystem: ['galaxy-watch9', 'galaxy-buds4']
       }
     ]
   }
