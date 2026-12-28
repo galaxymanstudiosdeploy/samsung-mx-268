@@ -21,8 +21,9 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Run official Best Buy Developer API sync for Store #268
+      - name: Run 6-hour Store #268 sync (FEED_URL and/or Best Buy API)
         env:
+          FEED_URL: ${{ secrets.FEED_URL }}
           BESTBUY_API_KEY: ${{ secrets.BESTBUY_API_KEY }}
           BESTBUY_STORE_ID: '268'
         run: node scripts/sync-bestbuy-store268.mjs

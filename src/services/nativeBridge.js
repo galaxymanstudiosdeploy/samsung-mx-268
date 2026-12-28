@@ -33,7 +33,7 @@ export function isAndroidNativeApp() {
   }
 }
 
-export function nativeFetchJson(url) {
+export function nativeFetchText(url) {
   return new Promise((resolve, reject) => {
     if (!isAndroidNativeApp() || !window.AndroidNativeBridge?.fetchRemoteJsonAsync) {
       reject(new Error('Native Android HTTP bridge not available'));
@@ -50,13 +50,7 @@ export function nativeFetchJson(url) {
     pendingHttpRequests.set(requestId, {
       resolve: (res) => {
         clearTimeout(timer);
-        let json = null;
-        try {
-          json = res.body ? JSON.parse(res.body) : null;
-        } catch {
-          json = { error: res.body || `HTTP ${res.status}` };
-        }
-        resolve({ ...res, data: json });
+        resolve({ ...res, text: res.body });
       },
       reject: (err) => {
         clearTimeout(timer);
@@ -72,6 +66,17 @@ export function nativeFetchJson(url) {
       reject(err);
     }
   });
+}
+
+export async function nativeFetchJson(url) {
+  const res = await nativeFetchText(url);
+  let json = null;
+  try {
+    json = res.body ? JSON.parse(res.body) : null;
+  } catch {
+    json = { error: res.body || `HTTP ${res.status}` };
+  }
+  return { ...res, data: json };
 }
 
 export function syncAndroidSystemBars(isDark) {

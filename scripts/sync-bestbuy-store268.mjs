@@ -1,11 +1,10 @@
 /**
- * Official Best Buy Developer API 6-Hour Sync for Store #268 (Concord Mills, NC)
- * Updates assets/products/floor-sheet.json with live Best Buy pricing, promos,
- * SKUs, and real-time Store #268 in-stock / pickup availability across all 6 MX categories.
+ * Official 6-Hour Sync for Store #268 (Concord Mills, NC)
+ * Supports TWO automated sources (either or both via GitHub Repository Secrets):
+ *   1. FEED_URL        — Google Workspace Sheets Published CSV OR ScrapeHero Cloud CSV/JSON URL
+ *   2. BESTBUY_API_KEY — Official Best Buy Developer API key (from developer.bestbuy.com)
  *
- * Requires environment variable BESTBUY_API_KEY (from developer.bestbuy.com).
- * Run manually:  BESTBUY_API_KEY=your_key node scripts/sync-bestbuy-store268.mjs
- * Runs automatically every 6 hours via .github/workflows/sync-bestbuy-store268.yml
+ * Updates assets/products/floor-sheet.json cleanly and chains into GitHub Pages + APK OTA sync.
  */
 
 import fs from 'node:fs/promises';
@@ -13,12 +12,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MX_CATEGORIES } from '../src/data/catalog.js';
 import { CLASS_BBY_RULES } from '../src/services/bestbuy.js';
+import { mapFeedTextToFloorUpdates } from '../src/services/feedImporter.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const FLOOR_SHEET_PATH = path.join(ROOT, 'assets', 'products', 'floor-sheet.json');
 
 const API_KEY = (process.env.BESTBUY_API_KEY || '').trim();
+const FEED_URL = (process.env.FEED_URL || '').trim();
 const STORE_ID = (process.env.BESTBUY_STORE_ID || '268').replace(/[^0-9]/g, '') || '268';
 const SHOW_FIELDS =
   'sku,name,modelNumber,color,condition,regularPrice,salePrice,onSale,dollarSavings,onlineAvailability,inStoreAvailability,inStorePickup';
@@ -83,7 +84,6 @@ async function fetchClassLiveProducts(classId, size) {
     products = Array.isArray(fbData.products) ? fbData.products : [];
   }
 
-  // Enrich with real-time Store #268 availability
   const skus = [...new Set(products.map((p) => String(p.sku || '')).filter(Boolean))].slice(0, 25);
   const inStockSkuSet = new Set();
   let storeChecked = false;
@@ -114,22 +114,51 @@ async function fetchClassLiveProducts(classId, size) {
   }));
 }
 
-async function main() {
-  if (!API_KEY) {
-    console.log(
-      'BESTBUY_API_KEY is not configured yet. Skipping automated sync cleanly.\n' +
-        'To enable 6-hour automatic Store #268 updates:\n' +
-        '  GitHub Repo -> Settings -> Secrets and variables -> Actions -> New repository secret -> BESTBUY_API_KEY'
-    );
-    return;
+async function syncFromUniversalFeed(sheet, nowIso) {
+  const res = await fetch(FEED_URL, {
+    headers: { Accept: 'text/csv, application/json, text/plain, */*' },
+    redirect: 'follow'
+  });
+  if (!res.ok) {
+    throw new Error(`FEED_URL returned HTTP ${res.status}`);
+  }
+  const rawText = await res.text();
+  const mapped = mapFeedTextToFloorUpdates(rawText, sheet);
+
+  for (const [tierKey, patch] of Object.entries(mapped.tierUpdates)) {
+    const next = { ...(sheet.tierPricing[tierKey] || {}) };
+    if (patch.salePrice === '') delete next.salePrice;
+    else if (typeof patch.salePrice === 'number') next.salePrice = patch.salePrice;
+    if (typeof patch.msrpOverride === 'number') next.msrpOverride = patch.msrpOverride;
+    if (patch.promoNote) next.promoNote = patch.promoNote;
+    if (Object.keys(next).filter((k) => k !== 'updatedAt').length === 0) {
+      delete sheet.tierPricing[tierKey];
+    } else {
+      next.updatedAt = nowIso;
+      sheet.tierPricing[tierKey] = next;
+    }
   }
 
-  const rawSheet = await fs.readFile(FLOOR_SHEET_PATH, 'utf8');
-  const sheet = JSON.parse(rawSheet);
-  sheet.tierPricing = sheet.tierPricing || {};
-  sheet.variantOverrides = sheet.variantOverrides || {};
+  for (const item of mapped.variantUpdates) {
+    const next = { ...(sheet.variantOverrides[item.variantKey] || {}) };
+    if (item.sku) next.sku = item.sku;
+    if (item.stockStatus) {
+      next.stockStatus = item.stockStatus;
+      next.stockCheckedAt = nowIso;
+    }
+    if (typeof item.stockQty === 'number') next.stockQty = item.stockQty;
+    if (item.pickupNote) next.pickupNote = item.pickupNote;
+    next.updatedAt = nowIso;
+    sheet.variantOverrides[item.variantKey] = next;
+  }
 
-  const nowIso = new Date().toISOString();
+  console.log(
+    `Universal FEED_URL sync (${mapped.format.toUpperCase()}): matched ${mapped.matchedRows}/${mapped.totalRows} rows (${mapped.priceUpdatesCount} prices, ${mapped.stockUpdatesCount} stock entries).`
+  );
+  return mapped.matchedRows > 0;
+}
+
+async function syncFromBestBuyApi(sheet, nowIso) {
   let classesChecked = 0;
   let pricesUpdated = 0;
   let stockUpdated = 0;
@@ -218,16 +247,47 @@ async function main() {
     }
   }
 
-  sheet.checkedDate = formatTodayStamp();
-  sheet.updatedAt = nowIso;
-
-  await fs.writeFile(FLOOR_SHEET_PATH, `${JSON.stringify(sheet, null, 2)}\n`, 'utf8');
   console.log(
-    `Best Buy Store #${STORE_ID} sync finished: ${classesChecked} classes checked, ${pricesUpdated} deals updated, ${stockUpdated} stock statuses updated.`
+    `Best Buy API sync finished: ${classesChecked} classes checked, ${pricesUpdated} deals updated, ${stockUpdated} stock statuses updated.`
   );
+  return pricesUpdated > 0 || stockUpdated > 0;
+}
+
+async function main() {
+  if (!FEED_URL && !API_KEY) {
+    console.log(
+      'Neither FEED_URL nor BESTBUY_API_KEY is configured yet. Skipping automated sync cleanly.\n' +
+        'To enable 6-hour automatic Store #268 updates, add either secret under:\n' +
+        '  GitHub Repo -> Settings -> Secrets and variables -> Actions -> New repository secret:\n' +
+        '    - FEED_URL (Google Workspace Sheet published CSV OR ScrapeHero Cloud CSV/JSON URL)\n' +
+        '    - BESTBUY_API_KEY (Official Best Buy Developer API key)'
+    );
+    return;
+  }
+
+  const rawSheet = await fs.readFile(FLOOR_SHEET_PATH, 'utf8');
+  const sheet = JSON.parse(rawSheet);
+  sheet.tierPricing = sheet.tierPricing || {};
+  sheet.variantOverrides = sheet.variantOverrides || {};
+
+  const nowIso = new Date().toISOString();
+  let changed = false;
+
+  if (FEED_URL) {
+    changed = (await syncFromUniversalFeed(sheet, nowIso)) || changed;
+  }
+  if (API_KEY) {
+    changed = (await syncFromBestBuyApi(sheet, nowIso)) || changed;
+  }
+
+  if (changed) {
+    sheet.checkedDate = formatTodayStamp();
+    sheet.updatedAt = nowIso;
+    await fs.writeFile(FLOOR_SHEET_PATH, `${JSON.stringify(sheet, null, 2)}\n`, 'utf8');
+  }
 }
 
 main().catch((err) => {
-  console.error('Best Buy Store sync failed:', err);
+  console.error('Store #268 sync failed:', err);
   process.exitCode = 1;
 });

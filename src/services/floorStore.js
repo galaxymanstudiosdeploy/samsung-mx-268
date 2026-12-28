@@ -4,9 +4,10 @@
  * when served via serve.ps1, with automatic offline localStorage fallback on Galaxy Tab S.
  */
 
-import { isAndroidNativeApp, nativeFetchJson } from './nativeBridge.js';
+import { isAndroidNativeApp, nativeFetchJson, nativeFetchText } from './nativeBridge.js';
 
 const FLOOR_SHEET_STORAGE_KEY = 'mx-studio-floor-sheet-v3';
+const FEED_URL_STORAGE_KEY = 'mx-studio-feed-url-v1';
 const REMOTE_OTA_FLOOR_SHEET_URL =
   'https://galaxymanstudiosdeploy.github.io/samsung-mx-268/assets/products/floor-sheet.json';
 const COLOR_PHOTOS_KEY = 'mx-studio-color-photos-v1';
@@ -610,6 +611,140 @@ export async function bulkSaveVariantInventory(updates = []) {
     updatedAt: nowIso,
     variantOverrides: map
   };
+  return persistFloorSheetToDisk();
+}
+
+export function getFloorSheetSnapshot() {
+  return floorSheetState;
+}
+
+export function getSavedFeedUrl() {
+  try {
+    return (localStorage.getItem(FEED_URL_STORAGE_KEY) || '').trim();
+  } catch {
+    return '';
+  }
+}
+
+export function saveFeedUrl(url) {
+  const clean = String(url || '').trim();
+  try {
+    if (clean) localStorage.setItem(FEED_URL_STORAGE_KEY, clean);
+    else localStorage.removeItem(FEED_URL_STORAGE_KEY);
+  } catch {}
+  return clean;
+}
+
+export async function fetchRemoteFeedText(feedUrl) {
+  const cleanUrl = String(feedUrl || '').trim();
+  if (!/^https:\/\//i.test(cleanUrl)) {
+    throw new Error('Feed URL must start with https:// (e.g. Google Sheets published CSV or ScrapeHero feed URL).');
+  }
+
+  // 1. Native Android APK bridge (CORS-free)
+  if (isAndroidNativeApp()) {
+    const res = await nativeFetchText(cleanUrl);
+    if (!res.ok) throw new Error(`Remote feed returned HTTP ${res.status}`);
+    return res.text;
+  }
+
+  // 2. Local serve.ps1 proxy (CORS-free on PC)
+  if (localSaverAvailable) {
+    try {
+      const proxyRes = await fetch(`/api/feed/fetch?url=${encodeURIComponent(cleanUrl)}`, {
+        cache: 'no-store'
+      });
+      if (proxyRes.ok) {
+        return await proxyRes.text();
+      }
+      const errBody = await proxyRes.text().catch(() => '');
+      if (proxyRes.status !== 404) {
+        throw new Error(errBody || `Feed proxy returned HTTP ${proxyRes.status}`);
+      }
+    } catch (err) {
+      if (err?.message && !/Failed to fetch/i.test(err.message)) throw err;
+    }
+  }
+
+  // 3. Direct browser fetch (works for CORS-enabled Google Sheets CSV & GitHub raw links)
+  const res = await fetch(cleanUrl, { cache: 'no-store' });
+  if (!res.ok) throw new Error(`Remote feed returned HTTP ${res.status}`);
+  return res.text();
+}
+
+export async function applyBulkFeedUpdates({ tierUpdates = {}, variantUpdates = [] }) {
+  const tMap = { ...(floorSheetState.tierPricing || {}) };
+  const vMap = { ...(floorSheetState.variantOverrides || {}) };
+  const nowIso = new Date().toISOString();
+
+  for (const [tierKey, patch] of Object.entries(tierUpdates)) {
+    if (!tierKey || !patch) continue;
+    const next = { ...(tMap[tierKey] || {}) };
+
+    if (patch.salePrice !== undefined) {
+      if (patch.salePrice === '' || patch.salePrice === null || Number.isNaN(Number(patch.salePrice))) {
+        delete next.salePrice;
+      } else {
+        next.salePrice = +Number(patch.salePrice).toFixed(2);
+      }
+    }
+    if (patch.msrpOverride !== undefined) {
+      if (patch.msrpOverride === '' || patch.msrpOverride === null || Number.isNaN(Number(patch.msrpOverride))) {
+        delete next.msrpOverride;
+      } else {
+        next.msrpOverride = +Number(patch.msrpOverride).toFixed(2);
+      }
+    }
+    if (patch.promoNote !== undefined) {
+      const clean = String(patch.promoNote || '').trim();
+      if (clean) next.promoNote = clean;
+      else delete next.promoNote;
+    }
+
+    if (Object.keys(next).filter((k) => k !== 'updatedAt').length === 0) {
+      delete tMap[tierKey];
+    } else {
+      next.updatedAt = nowIso;
+      tMap[tierKey] = next;
+    }
+  }
+
+  for (const item of variantUpdates) {
+    if (!item?.variantKey) continue;
+    const next = { ...(vMap[item.variantKey] || {}) };
+    if (item.sku !== undefined) {
+      const clean = String(item.sku || '').replace(/[^0-9]/g, '');
+      if (clean) next.sku = clean;
+    }
+    if (item.stockStatus !== undefined) {
+      if (item.stockStatus && item.stockStatus !== 'unchecked') {
+        next.stockStatus = item.stockStatus;
+        next.stockCheckedAt = nowIso;
+      } else {
+        delete next.stockStatus;
+      }
+    }
+    if (item.stockQty !== undefined) {
+      if (item.stockQty === null || item.stockQty === '') delete next.stockQty;
+      else next.stockQty = Math.max(0, Math.round(Number(item.stockQty)));
+    }
+    if (item.pickupNote !== undefined) {
+      const cleanNote = String(item.pickupNote || '').trim();
+      if (cleanNote) next.pickupNote = cleanNote;
+      else delete next.pickupNote;
+    }
+    next.updatedAt = nowIso;
+    vMap[item.variantKey] = next;
+  }
+
+  floorSheetState = {
+    ...floorSheetState,
+    checkedDate: formatTodayStamp(),
+    updatedAt: nowIso,
+    tierPricing: tMap,
+    variantOverrides: vMap
+  };
+
   return persistFloorSheetToDisk();
 }
 

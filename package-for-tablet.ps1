@@ -48,6 +48,7 @@ $BasePrecache = @(
   './src/data/sellingData.js',
   './src/components/icons.js',
   './src/services/nativeBridge.js',
+  './src/services/feedImporter.js',
   './src/services/bestbuy.js',
   './src/services/floorStore.js',
   './src/services/basketStore.js',

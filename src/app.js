@@ -33,10 +33,19 @@ import {
   formatRelativeTime
 } from './services/bestbuy.js';
 import {
+  mapFeedTextToFloorUpdates,
+  generateFloorFeedCsvTemplate
+} from './services/feedImporter.js';
+import {
   STOCK_STATES,
   initBundledAssets,
   isLocalSaverActive,
   getFloorSheetMeta,
+  getFloorSheetSnapshot,
+  getSavedFeedUrl,
+  saveFeedUrl,
+  fetchRemoteFeedText,
+  applyBulkFeedUpdates,
   getColorPhotoUrl,
   saveColorPhotoLocally,
   deleteColorPhotoLocally,
@@ -919,6 +928,9 @@ function renderPriceBoardView() {
           <span class="stock-pill ${diskActive ? 'in-stock' : 'neutral'}">
             ${diskActive ? 'Saving locally to floor-sheet.json' : 'Saved on this tablet'}
           </span>
+          <button type="button" class="primary-pill-btn" style="min-height: 38px; padding: 0 14px; font-size: 0.76rem;" data-open-weekly-sync="true">
+            <span>Import CSV / JSON / Sheet Feed</span>
+          </button>
           <button type="button" class="secondary-pill-btn" style="min-height: 38px; padding: 0 14px; font-size: 0.76rem;" data-bulk-mark-instock="true">
             <span>Mark Visible In Stock (Qty 4)</span>
           </button>
@@ -2382,55 +2394,80 @@ function renderWeeklySyncModalBody() {
   const cfg = getBestBuyConfig();
   const sheetMeta = getFloorSheetMeta();
   const hasKey = cfg.hasApiKey;
+  const savedFeedUrl = getSavedFeedUrl();
 
   els.weeklySyncBody.innerHTML = `
     <div class="inspector-block">
-      <h3 class="inspector-block-title">Current Price Sheet Status</h3>
+      <h3 class="inspector-block-title">Current Store #${escapeHtml(cfg.storeId)} Sheet Status</h3>
       <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px;">
         <span class="live-price-pill">Checked: ${escapeHtml(sheetMeta.checkedDate)}</span>
-        <span class="stock-pill in-stock">${sheetMeta.activeSalesCount} Active Best Buy Deals</span>
+        <span class="stock-pill in-stock">${sheetMeta.activeSalesCount} Active Promos</span>
+        <span class="stock-pill order-stock">${sheetMeta.inStockCount + sheetMeta.lowStockCount} Tracked In Stock</span>
       </div>
       <p class="field-help">
-        Stored locally in <code>assets/products/floor-sheet.json</code> so your Galaxy S Tablet always has your latest weekly prices offline.
+        Stored locally in <code>assets/products/floor-sheet.json</code> and automatically synced OTA to your Galaxy S Tablet APK &amp; PWA.
       </p>
+    </div>
+
+    <div class="inspector-block">
+      <h3 class="inspector-block-title">Universal Feed Importer (ScrapeHero Cloud · Google Sheets · CSV / JSON)</h3>
+      <p class="field-help" style="margin-bottom: 10px;">
+        Import prices, promos, and Store #${escapeHtml(cfg.storeId)} stock directly from a <strong>ScrapeHero Cloud CSV/JSON export</strong> or a <strong>Google Workspace Sheet</strong> (<em>File → Share → Publish to web → CSV</em>). Add the same URL as GitHub Secret <code>FEED_URL</code> to auto-sync every 6 hours!
+      </p>
+      <div class="sku-pin-form" style="margin-bottom: 10px;">
+        <input
+          class="oneui-input"
+          id="ws-feed-url"
+          type="url"
+          value="${escapeHtml(savedFeedUrl)}"
+          placeholder="https://docs.google.com/spreadsheets/.../pub?output=csv"
+          aria-label="Google Sheets CSV or ScrapeHero Cloud JSON/CSV Feed URL"
+          style="height: 40px; font-size: 0.78rem;"
+        />
+        <button class="primary-pill-btn" type="button" id="ws-sync-feed-url" style="min-height: 40px; padding: 0 14px; white-space: nowrap;" ${weeklySyncBusy ? 'disabled' : ''}>
+          ${weeklySyncBusy ? 'Syncing...' : 'Sync Feed URL'}
+        </button>
+      </div>
+      <div class="bby-btn-row" style="margin-top: 0;">
+        <label class="secondary-pill-btn" style="cursor: pointer; min-height: 40px; padding: 0 14px;">
+          <span>Upload ScrapeHero / CSV / JSON File</span>
+          <input id="ws-feed-file" type="file" accept=".csv,.json,.txt,text/csv,application/json" hidden />
+        </label>
+        <button class="secondary-pill-btn" type="button" id="ws-download-template" style="min-height: 40px; padding: 0 14px;">
+          <span>Download Store #${escapeHtml(cfg.storeId)} Sheet Template (.csv)</span>
+        </button>
+      </div>
     </div>
 
     ${hasKey ? `
       <div class="inspector-block">
-        <h3 class="inspector-block-title">Automatic Best Buy API Sync</h3>
+        <h3 class="inspector-block-title">Automatic Best Buy Developer API Sync</h3>
         <p class="field-help" style="margin-bottom: 10px;">
-          Pull live Best Buy regular &amp; sale prices for Store #${escapeHtml(cfg.storeId)} across all MX classes and save active deals straight into <code>floor-sheet.json</code>.
+          Pull live Best Buy regular &amp; sale prices plus Store #${escapeHtml(cfg.storeId)} availability across all MX classes directly into <code>floor-sheet.json</code>.
         </p>
         <button class="primary-pill-btn" type="button" id="ws-run-api-sync" ${weeklySyncBusy ? 'disabled' : ''}>
           ${getNavIcon('refresh')}
-          <span>${weeklySyncBusy ? 'Syncing Best Buy Prices...' : `Run Live Store #${escapeHtml(cfg.storeId)} Sync Now`}</span>
+          <span>${weeklySyncBusy ? 'Syncing Best Buy Prices...' : `Run Live Store #${escapeHtml(cfg.storeId)} API Sync Now`}</span>
         </button>
       </div>
     ` : `
       <div class="inspector-block">
-        <h3 class="inspector-block-title">Zero-Key Weekly Update Options</h3>
-        <p class="field-help" style="margin-bottom: 10px;">
-          Because BestBuy.com blocks automated background scraping without an API key, choose any of these fast Sunday workflows:
-        </p>
+        <h3 class="inspector-block-title">Other Fast Floor Update Options</h3>
         <div class="bby-btn-row" style="flex-direction: column; align-items: stretch;">
-          <button class="primary-pill-btn" type="button" id="ws-copy-prompt">
+          <button class="secondary-pill-btn" type="button" id="ws-copy-prompt">
             <span>Copy Weekly Sync Prompt for Antigravity</span>
           </button>
           <button class="secondary-pill-btn" type="button" id="ws-reload-sheet">
             ${getNavIcon('refresh')}
             <span>Reload Latest floor-sheet.json From Disk</span>
           </button>
-          <a class="secondary-pill-btn" href="https://www.bestbuy.com/site/searchpage.jsp?st=Samsung+Galaxy+deals" target="_blank" rel="noopener noreferrer">
-            <span>Open Best Buy Samsung Deals</span>
-            ${getNavIcon('external')}
-          </a>
           <button class="secondary-pill-btn" type="button" id="ws-open-board">
             ${getNavIcon('price')}
-            <span>Open Price &amp; Stock Board to Edit Inline</span>
+            <span>Open Price &amp; Floor Stock Board to Edit Inline</span>
           </button>
         </div>
         <p class="field-help" style="margin-top: 10px;">
-          <strong>Tip:</strong> Want automatic 1-click live sync directly inside this app? Add a free key from <code>developer.bestbuy.com</code> in <button type="button" class="bby-link-btn" style="padding: 0;" id="ws-open-settings">Store #${escapeHtml(cfg.storeId)} Settings</button>.
+          <strong>Best Buy API Key:</strong> Once approved, paste it in <button type="button" class="bby-link-btn" style="padding: 0;" id="ws-open-settings">Store #${escapeHtml(cfg.storeId)} Settings</button> for direct API sync too.
         </p>
       </div>
     `}
@@ -2536,7 +2573,89 @@ els.weeklySyncModal.addEventListener('click', (e) => {
   if (e.target === els.weeklySyncModal) closeWeeklySyncModal();
 });
 
+async function ingestFeedTextAndSave(rawText, sourceLabel) {
+  const mapped = mapFeedTextToFloorUpdates(rawText, getFloorSheetSnapshot());
+  if (mapped.totalRows === 0) {
+    throw new Error('The feed contained zero readable rows. Check that it is valid CSV or JSON.');
+  }
+  if (mapped.matchedRows === 0) {
+    const sampleNote = mapped.unmatchedSamples.length
+      ? ` Unmatched samples: ${mapped.unmatchedSamples.join(', ')}.`
+      : '';
+    throw new Error(`Parsed ${mapped.totalRows} ${mapped.format.toUpperCase()} rows, but none matched our Samsung MX lineup.${sampleNote}`);
+  }
+  const saveRes = await applyBulkFeedUpdates({
+    tierUpdates: mapped.tierUpdates,
+    variantUpdates: mapped.variantUpdates
+  });
+  const destLabel = saveRes.savedToDisk ? 'saved to assets/products/floor-sheet.json' : 'saved on this device';
+  weeklySyncStatusHtml = `
+    <div class="feedback-banner is-ok">
+      <strong>Feed Imported (${escapeHtml(sourceLabel)} · ${escapeHtml(mapped.format.toUpperCase())}):</strong>
+      Matched <strong>${mapped.matchedRows}/${mapped.totalRows}</strong> rows — updated <strong>${mapped.priceUpdatesCount} prices/promos</strong> and <strong>${mapped.stockUpdatesCount} Store #${escapeHtml(getBestBuyConfig().storeId)} stock entries</strong> (${destLabel}).
+    </div>
+  `;
+  renderAll();
+}
+
+els.weeklySyncBody.addEventListener('change', async (e) => {
+  const fileInput = e.target.closest('#ws-feed-file');
+  if (!fileInput) return;
+  const file = fileInput.files?.[0];
+  if (!file) return;
+  weeklySyncBusy = true;
+  weeklySyncStatusHtml = `<div class="feedback-banner is-ok">Importing <strong>${escapeHtml(file.name)}</strong>...</div>`;
+  renderWeeklySyncModalBody();
+  try {
+    const text = await file.text();
+    await ingestFeedTextAndSave(text, file.name);
+  } catch (err) {
+    weeklySyncStatusHtml = `<div class="feedback-banner is-err">${escapeHtml(err?.message || 'Feed import failed.')}</div>`;
+  } finally {
+    weeklySyncBusy = false;
+    renderWeeklySyncModalBody();
+  }
+});
+
 els.weeklySyncBody.addEventListener('click', async (e) => {
+  if (e.target.closest('#ws-download-template')) {
+    const csv = generateFloorFeedCsvTemplate(resolveModelVariant);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `samsung-mx-store-${getBestBuyConfig().storeId}-feed-template.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    weeklySyncStatusHtml = `<div class="feedback-banner is-ok"><strong>Template Downloaded!</strong> Open it in Google Sheets on your Workspace account, update prices/stock, then click <em>File → Share → Publish to web → CSV</em> and paste that link above.</div>`;
+    renderWeeklySyncModalBody();
+    return;
+  }
+
+  if (e.target.closest('#ws-sync-feed-url')) {
+    const input = document.getElementById('ws-feed-url');
+    const urlVal = (input?.value || '').trim();
+    if (!urlVal) {
+      weeklySyncStatusHtml = `<div class="feedback-banner is-err">Paste a Google Sheets published CSV URL or ScrapeHero Cloud JSON/CSV feed URL first.</div>`;
+      renderWeeklySyncModalBody();
+      return;
+    }
+    saveFeedUrl(urlVal);
+    weeklySyncBusy = true;
+    weeklySyncStatusHtml = `<div class="feedback-banner is-ok">Fetching live feed URL...</div>`;
+    renderWeeklySyncModalBody();
+    try {
+      const rawText = await fetchRemoteFeedText(urlVal);
+      await ingestFeedTextAndSave(rawText, 'Live Feed URL');
+    } catch (err) {
+      weeklySyncStatusHtml = `<div class="feedback-banner is-err">${escapeHtml(err?.message || 'Could not fetch remote feed URL.')}</div>`;
+    } finally {
+      weeklySyncBusy = false;
+      renderWeeklySyncModalBody();
+    }
+    return;
+  }
+
   if (e.target.closest('#ws-copy-prompt')) {
     const prompt = buildAntigravityWeeklyPrompt();
     try {

@@ -195,7 +195,12 @@ class MainActivity : AppCompatActivity() {
             val host = parsed.host?.lowercase() ?: ""
             scheme == "https" && (
                 host == "api.bestbuy.com" ||
-                    host == "galaxymanstudiosdeploy.github.io"
+                    host == "galaxymanstudiosdeploy.github.io" ||
+                    host == "raw.githubusercontent.com" ||
+                    host == "docs.google.com" ||
+                    host.endsWith(".googleusercontent.com") ||
+                    host == "cloud.scrapehero.com" ||
+                    host == "app.scrapehero.com"
                 )
         } catch (_: Exception) {
             false
@@ -254,10 +259,11 @@ class MainActivity : AppCompatActivity() {
                     val url = URL(rawUrl)
                     conn = (url.openConnection() as HttpURLConnection).apply {
                         requestMethod = "GET"
+                        instanceFollowRedirects = true
                         connectTimeout = 12000
-                        readTimeout = 15000
-                        setRequestProperty("Accept", "application/json")
-                        setRequestProperty("User-Agent", "SamsungMXAdvisory268-Android/1.18")
+                        readTimeout = 18000
+                        setRequestProperty("Accept", "application/json, text/csv, text/plain, */*")
+                        setRequestProperty("User-Agent", "SamsungMXAdvisory268-Android/1.20")
                     }
                     val status = conn.responseCode
                     val stream = if (status in 200..299) conn.inputStream else conn.errorStream

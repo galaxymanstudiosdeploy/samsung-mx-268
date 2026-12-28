@@ -406,6 +406,58 @@ function Handle-BestBuyApi {
   Send-JsonResponse -Response $Context.Response -StatusCode 404 -JsonBody '{"error":"Unknown Best Buy proxy route"}'
 }
 
+function Handle-FeedApi {
+  param(
+    [System.Net.HttpListenerContext]$Context,
+    [string]$SubPath
+  )
+
+  if ($SubPath -ne 'fetch') {
+    Send-JsonResponse -Response $Context.Response -StatusCode 404 -JsonBody '{"error":"Unknown feed route"}'
+    return
+  }
+
+  $TargetUrl = [System.Web.HttpUtility]::ParseQueryString($Context.Request.Url.Query)['url']
+  if ([string]::IsNullOrWhiteSpace($TargetUrl)) {
+    Send-JsonResponse -Response $Context.Response -StatusCode 400 -JsonBody '{"error":"Missing url parameter"}'
+    return
+  }
+
+  try {
+    $Uri = [System.Uri]$TargetUrl
+    $HostLower = $Uri.Host.ToLowerInvariant()
+    $Allowed = (
+      $Uri.Scheme -eq 'https' -and (
+        $HostLower -eq 'docs.google.com' -or
+        $HostLower.EndsWith('.googleusercontent.com') -or
+        $HostLower -eq 'cloud.scrapehero.com' -or
+        $HostLower -eq 'app.scrapehero.com' -or
+        $HostLower -eq 'raw.githubusercontent.com' -or
+        $HostLower -eq 'galaxymanstudiosdeploy.github.io'
+      )
+    )
+    if (-not $Allowed) {
+      Send-JsonResponse -Response $Context.Response -StatusCode 403 -JsonBody '{"error":"Feed host not allowed. Supported: Google Sheets (docs.google.com), ScrapeHero Cloud, GitHub."}'
+      return
+    }
+
+    $Resp = Invoke-WebRequest -Uri $TargetUrl -UseBasicParsing -MaximumRedirection 5 -TimeoutSec 20 -Headers @{
+      'Accept'     = 'text/csv, application/json, text/plain, */*'
+      'User-Agent' = 'SamsungMXAdvisory268/1.20'
+    }
+    $BodyText = [string]$Resp.Content
+    $Bytes = [System.Text.Encoding]::UTF8.GetBytes($BodyText)
+    $Context.Response.StatusCode = 200
+    $Context.Response.ContentType = 'text/plain; charset=utf-8'
+    $Context.Response.Headers.Add('Cache-Control', 'no-store')
+    $Context.Response.ContentLength64 = $Bytes.Length
+    $Context.Response.OutputStream.Write($Bytes, 0, $Bytes.Length)
+    $Context.Response.Close()
+  } catch {
+    Send-JsonResponse -Response $Context.Response -StatusCode 502 -JsonBody ('{"error":"Feed fetch failed: ' + ($_.Exception.Message -replace '"', "'") + '"}')
+  }
+}
+
 $Listener = [System.Net.HttpListener]::new()
 $Listener.Prefixes.Add("http://localhost:$Port/")
 $Listener.Start()
@@ -430,6 +482,12 @@ try {
       if ($RawPath -like '/api/photos/*') {
         $SubPath = $RawPath.Substring('/api/photos/'.Length).Trim('/')
         Handle-PhotosApi -Context $Context -SubPath $SubPath
+        continue
+      }
+
+      if ($RawPath -like '/api/feed/*') {
+        $SubPath = $RawPath.Substring('/api/feed/'.Length).Trim('/')
+        Handle-FeedApi -Context $Context -SubPath $SubPath
         continue
       }
 
