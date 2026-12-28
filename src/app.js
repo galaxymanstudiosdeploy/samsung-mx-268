@@ -1,4 +1,9 @@
 import { MX_CATEGORIES, DESIGN_SYSTEM_SWATCHES } from './data/catalog.js';
+import {
+  isAndroidNativeApp,
+  syncAndroidSystemBars,
+  shareQuoteNatively
+} from './services/nativeBridge.js';
 import { getNavIcon, getDeviceSilhouette, getSamsungWordmark, getBestBuyLogo } from './components/icons.js';
 import { renderCompareView } from './views/compareView.js';
 import { renderQualifierView } from './views/qualifierView.js';
@@ -209,7 +214,8 @@ function loadSavedTheme() {
 function applyTheme(theme) {
   state.theme = theme;
   document.documentElement.setAttribute('data-theme', theme);
-  els.metaThemeColor.setAttribute('content', theme === 'dark' ? '#07090E' : '#F3F5F8');
+  els.metaThemeColor.setAttribute('content', theme === 'dark' ? '#070D1D' : '#B5CEF7');
+  syncAndroidSystemBars(theme === 'dark');
   try {
     localStorage.setItem('mx-studio-theme', theme);
   } catch {}
@@ -2846,11 +2852,19 @@ document.addEventListener('click', async (event) => {
     const cfg = getBestBuyConfig();
     const summary = calculateBasketSummary(resolveByModelAndSelection);
     const quoteText = buildBasketTextQuote(summary, cfg.storeId);
+    const sharedNatively = shareQuoteNatively(
+      `Samsung MX Quote · Best Buy #${cfg.storeId}`,
+      quoteText
+    );
     try {
       if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(quoteText);
-      state.basketToast = 'Copied full Concord Mills (#268) customer quote to clipboard!';
+      state.basketToast = sharedNatively
+        ? 'Opened Android Share Sheet and copied Concord Mills (#268) quote!'
+        : 'Copied full Concord Mills (#268) customer quote to clipboard!';
     } catch {
-      state.basketToast = 'Quote ready—select and copy from the summary card.';
+      state.basketToast = sharedNatively
+        ? 'Opened Android Share Sheet with Concord Mills (#268) quote!'
+        : 'Quote ready—select and copy from the summary card.';
     }
     renderMainCanvas();
     return;
@@ -3247,8 +3261,40 @@ if (els.pwaInstallBtn) {
   });
 }
 
-/* ---------- PWA Service Worker Registration ---------- */
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+/* ---------- Native Android Back Button Handler ---------- */
+window.__handleAndroidBack = () => {
+  if (els.weeklySyncModal.classList.contains('is-open')) {
+    closeWeeklySyncModal();
+    return true;
+  }
+  if (els.floorEditModal.classList.contains('is-open')) {
+    closeFloorEditModal();
+    return true;
+  }
+  if (els.bbyModal.classList.contains('is-open')) {
+    closeBbyModal();
+    return true;
+  }
+  if (state.selectedClassId) {
+    state.selectedClassId = null;
+    renderMainCanvas();
+    renderInspector();
+    return true;
+  }
+  if (state.route !== 'hub') {
+    navigateTo('hub');
+    return true;
+  }
+  return false;
+};
+
+/* ---------- PWA Service Worker Registration (Web / PWA Only) ---------- */
+if (
+  'serviceWorker' in navigator &&
+  location.protocol.startsWith('http') &&
+  !isAndroidNativeApp() &&
+  location.hostname !== 'appassets.androidplatform.net'
+) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   });

@@ -4,7 +4,11 @@
  * when served via serve.ps1, with automatic offline localStorage fallback on Galaxy Tab S.
  */
 
+import { isAndroidNativeApp, nativeFetchJson } from './nativeBridge.js';
+
 const FLOOR_SHEET_STORAGE_KEY = 'mx-studio-floor-sheet-v3';
+const REMOTE_OTA_FLOOR_SHEET_URL =
+  'https://galaxymanstudiosdeploy.github.io/samsung-mx-268/assets/products/floor-sheet.json';
 const COLOR_PHOTOS_KEY = 'mx-studio-color-photos-v1';
 
 export const STOCK_STATES = [
@@ -102,6 +106,20 @@ export async function initBundledAssets() {
       if (parsed && typeof parsed === 'object') diskSheet = parsed;
     }
   } catch {}
+
+  // 2b. Inside native Android APK: also check GitHub Pages for newer 6-hour/weekly OTA floor-sheet updates
+  if (isAndroidNativeApp()) {
+    try {
+      const remoteRes = await nativeFetchJson(`${REMOTE_OTA_FLOOR_SHEET_URL}?t=${Date.now()}`);
+      if (remoteRes.ok && remoteRes.data && typeof remoteRes.data === 'object') {
+        const remoteTime = remoteRes.data.updatedAt ? new Date(remoteRes.data.updatedAt).getTime() : 0;
+        const diskTime = diskSheet?.updatedAt ? new Date(diskSheet.updatedAt).getTime() : 0;
+        if (remoteTime >= diskTime) {
+          diskSheet = remoteRes.data;
+        }
+      }
+    } catch {}
+  }
 
   if (diskSheet) {
     const diskTime = diskSheet.updatedAt ? new Date(diskSheet.updatedAt).getTime() : 0;

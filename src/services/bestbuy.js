@@ -4,6 +4,8 @@
  * product images, live regular/sale pricing, and real-time store in-stock availability.
  */
 
+import { isAndroidNativeApp, nativeFetchJson } from './nativeBridge.js';
+
 const STORAGE_KEYS = {
   apiKey: 'mx-studio-bby-api-key',
   proxyBase: 'mx-studio-bby-proxy-base',
@@ -289,11 +291,96 @@ export function getBestBuySearchUrl(classId, size) {
   return `https://www.bestbuy.com/site/searchpage.jsp?st=${encodeURIComponent(q)}`;
 }
 
+async function callNativeBestBuyDirect(path, params, key) {
+  const storeId = String(params.storeId || DEFAULT_STORE.storeId).replace(/[^0-9]/g, '') || DEFAULT_STORE.storeId;
+
+  if (path === 'store') {
+    const url = `https://api.bestbuy.com/v1/stores(storeId=${storeId})?apiKey=${encodeURIComponent(
+      key
+    )}&format=json&show=storeId,name,longName,address,city,region,postalCode,phone,hoursAmPm`;
+    const res = await nativeFetchJson(url);
+    if (!res.ok) {
+      throw new Error(res.data?.error?.message || res.data?.errorMessage || `Best Buy API HTTP ${res.status}`);
+    }
+    return res.data;
+  }
+
+  if (path === 'products') {
+    const filter = String(params.filter || 'manufacturer=Samsung&active=true');
+    const pageSize = Math.min(50, Math.max(1, Number(params.pageSize) || 25));
+    const show =
+      'sku,name,modelNumber,color,condition,regularPrice,salePrice,onSale,dollarSavings,image,largeFrontImage,largeImage,thumbnailImage,url,onlineAvailability,inStoreAvailability,inStorePickup,customerReviewAverage,customerReviewCount';
+    const prodUrl = `https://api.bestbuy.com/v1/products((${encodeURIComponent(
+      filter
+    )}))?apiKey=${encodeURIComponent(key)}&format=json&pageSize=${pageSize}&show=${encodeURIComponent(show)}`;
+    const prodRes = await nativeFetchJson(prodUrl);
+    if (!prodRes.ok) {
+      throw new Error(prodRes.data?.error?.message || prodRes.data?.errorMessage || `Best Buy API HTTP ${prodRes.status}`);
+    }
+
+    const rawProducts = Array.isArray(prodRes.data?.products) ? prodRes.data.products : [];
+    const skus = [...new Set(rawProducts.map((p) => String(p.sku || '')).filter(Boolean))].slice(0, 25);
+    const inStockSkuSet = new Set();
+    let availabilityChecked = false;
+    let storeMeta = null;
+
+    if (skus.length > 0) {
+      try {
+        const storeUrl = `https://api.bestbuy.com/v1/products(sku%20in(${skus.join(
+          ','
+        )}))+stores(storeId=${storeId})?apiKey=${encodeURIComponent(
+          key
+        )}&format=json&pageSize=25&show=sku,stores.storeId,stores.name,stores.city,stores.region`;
+        const storeRes = await nativeFetchJson(storeUrl);
+        if (storeRes.ok && Array.isArray(storeRes.data?.products)) {
+          availabilityChecked = true;
+          for (const sp of storeRes.data.products) {
+            if (sp?.sku && Array.isArray(sp.stores) && sp.stores.length > 0) {
+              inStockSkuSet.add(String(sp.sku));
+              if (!storeMeta) {
+                const st = sp.stores[0];
+                storeMeta = {
+                  storeId: String(st.storeId || storeId),
+                  name: st.name || DEFAULT_STORE.name,
+                  city: st.city || DEFAULT_STORE.city,
+                  region: st.region || DEFAULT_STORE.region
+                };
+              }
+            }
+          }
+        }
+      } catch {}
+    }
+
+    const enriched = rawProducts.map((p) => ({
+      ...p,
+      inStockAtStore: inStockSkuSet.has(String(p.sku)),
+      storeAvailabilityChecked: availabilityChecked
+    }));
+
+    return {
+      storeId: Number(storeId),
+      store: storeMeta,
+      availabilityChecked,
+      fetchedAt: new Date().toISOString(),
+      total: prodRes.data?.total || enriched.length,
+      products: enriched
+    };
+  }
+
+  throw new Error(`Unknown Best Buy route: ${path}`);
+}
+
 async function callProxy(path, params, apiKeyOverride) {
   const cfg = getBestBuyConfig();
   const key = (apiKeyOverride !== undefined ? apiKeyOverride : cfg.apiKey).trim();
   if (!key) {
     throw new Error('NO_API_KEY');
+  }
+
+  // Native Android APK: direct CORS-free Best Buy API access straight from the Galaxy S Tablet!
+  if (isAndroidNativeApp()) {
+    return callNativeBestBuyDirect(path, params, key);
   }
 
   const qs = new URLSearchParams(params);

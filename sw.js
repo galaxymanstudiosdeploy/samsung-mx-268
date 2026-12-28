@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mx-sales-studio-v18';
+const CACHE_NAME = 'mx-sales-studio-v19';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -10,6 +10,7 @@ const PRECACHE_URLS = [
   './src/data/catalog.js',
   './src/data/sellingData.js',
   './src/components/icons.js',
+  './src/services/nativeBridge.js',
   './src/services/bestbuy.js',
   './src/services/floorStore.js',
   './src/services/basketStore.js',

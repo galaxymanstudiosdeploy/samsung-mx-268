@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Frosted One UI 9.5 Glass Card Silhouette -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.16"
+        android:strokeColor="#FFFFFF"
+        android:strokeAlpha="0.45"
+        android:strokeWidth="1.5"
+        android:pathData="M32,26 h44 a10,10 0 0 1 10,10 v36 a10,10 0 0 1 -10,10 h-44 a10,10 0 0 1 -10,-10 v-36 a10,10 0 0 1 10,-10 z" />
+    <!-- Crisp M Monogram -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M31,64 V42 h5.2 l5.8,11.6 L47.8,42 H53 v22 h-4.6 V50.4 l-5.1,10.2 h-2.6 l-5.1,-10.2 V64 Z" />
+    <!-- Crisp X Monogram -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M57.5,42 h5.4 l4.7,7.4 L72.3,42 h5.4 l-7.2,10.8 L78,64 h-5.5 l-4.9,-7.6 L62.7,64 h-5.5 l7.5,-11.2 Z" />
+    <!-- Best Buy #268 Yellow Executive Accent Bar -->
+    <path
+        android:fillColor="#FFE600"
+        android:pathData="M34,71 h40 a2.5,2.5 0 0 1 0,5 h-40 a2.5,2.5 0 0 1 0,-5 z" />
+</vector>

@@ -1,6 +1,12 @@
 # Generated tablet bundles & OS clutter
 dist-tablet/
 mx-sales-studio-tablet.zip
+android/app/src/main/assets/www/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
 .DS_Store
 Thumbs.db
 *.log
