@@ -16,7 +16,7 @@ function escapeHtml(str) {
 function renderRecCard(badgeText, badgeStyle, target, cfg) {
   if (!target) return '';
   const { category, cls, resolved } = target;
-  const stockMeta = getStockMeta(resolved.stockStatus, cfg.storeId);
+  const stockMeta = getStockMeta(resolved.stockStatus, cfg.storeId, resolved.stockQty, resolved.pickupNote);
   const bbyUrl = getBestBuyVariantUrl(resolved);
 
   return `
@@ -59,6 +59,10 @@ function renderRecCard(badgeText, badgeStyle, target, cfg) {
               <div class="carrier-plan-note">${escapeHtml(resolved.carrierMeta.promoSummary)}</div>
             </div>
           ` : ''}
+          <div class="stock-inventory-row" style="margin-top: 2px;">
+            <span class="stock-pill ${stockMeta.badgeClass}">${escapeHtml(stockMeta.label)}</span>
+            <span class="pickup-timing-chip">${escapeHtml(stockMeta.pickupLabel)}</span>
+          </div>
           ${resolved.promoNote && (!resolved.isCarrierPlan || resolved.promoNote !== resolved.carrierMeta?.promoSummary) ? `<div class="promo-note-pill">${getNavIcon('tag')}<span>${escapeHtml(resolved.promoNote)}</span></div>` : ''}
         </div>
       </div>
@@ -195,7 +199,9 @@ export function renderQualifierView({
           <p class="category-card-desc">Natural bundle suggestions with Auto Switch, Quick Share, and Samsung Health sync.</p>
         </div>
         <div class="ecosystem-strip">
-          ${ecosystemTargets.map(({ category, cls, resolved }) => `
+          ${ecosystemTargets.map(({ category, cls, resolved }) => {
+            const ecoStock = getStockMeta(resolved.stockStatus, cfg.storeId, resolved.stockQty, resolved.pickupNote);
+            return `
             <button
               type="button"
               class="ecosystem-chip-card"
@@ -212,12 +218,16 @@ export function renderQualifierView({
                 <div style="font-size: 0.74rem; color: var(--text-secondary);">
                   ${formatMoney(resolved.activePrice)}${resolved.onSale ? ` · Save ${formatMoney(resolved.savings)}` : ''}
                 </div>
-                <div style="font-size: 0.68rem; font-weight: 700; color: var(--accent-primary); font-variant-numeric: tabular-nums;">
-                  ${formatMonthly(resolved.monthly24)} · 24 mo 0%
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 2px;">
+                  <span style="font-size: 0.68rem; font-weight: 700; color: var(--accent-primary); font-variant-numeric: tabular-nums;">
+                    ${formatMonthly(resolved.monthly24)} · 24 mo 0%
+                  </span>
+                  <span class="stock-pill ${ecoStock.badgeClass}" style="padding: 1px 6px; font-size: 0.64rem;">${escapeHtml(ecoStock.label)}</span>
                 </div>
               </div>
             </button>
-          `).join('')}
+          `;
+          }).join('')}
         </div>
       </section>
     ` : ''}

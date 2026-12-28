@@ -122,7 +122,7 @@ export function renderCompareView({ compareIds, getResolvedModel, cfg, renderSub
         ${items.map(({ cls, resolved }) => {
           const v = resolved.variants || {};
           const sel = resolved.selection;
-          const stockMeta = getStockMeta(resolved.stockStatus, cfg.storeId);
+          const stockMeta = getStockMeta(resolved.stockStatus, cfg.storeId, resolved.stockQty, resolved.pickupNote);
           const bbyUrl = getBestBuyVariantUrl(resolved);
 
           return `
@@ -189,7 +189,7 @@ export function renderCompareView({ compareIds, getResolvedModel, cfg, renderSub
                 </div>
               ` : ''}
 
-              <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">
+              <div class="stock-inventory-row">
                 <button
                   type="button"
                   class="stock-cycle-btn ${stockMeta.badgeClass}"
@@ -198,6 +198,12 @@ export function renderCompareView({ compareIds, getResolvedModel, cfg, renderSub
                   ${resolved.stockStatus === 'in_stock' ? getNavIcon('check') : ''}
                   <span>${escapeHtml(stockMeta.label)}</span>
                 </button>
+                <div class="stock-qty-stepper" aria-label="Adjust Store #${escapeHtml(cfg.storeId)} unit count for ${escapeHtml(resolved.name)}">
+                  <button type="button" class="stock-qty-btn" data-stock-qty-model="${escapeHtml(resolved.id)}" data-delta="-1" aria-label="Decrease on-hand quantity">−</button>
+                  <span class="stock-qty-num">${resolved.stockQty !== null ? resolved.stockQty : '—'}</span>
+                  <button type="button" class="stock-qty-btn" data-stock-qty-model="${escapeHtml(resolved.id)}" data-delta="1" aria-label="Increase on-hand quantity">+</button>
+                </div>
+                <span class="pickup-timing-chip">${escapeHtml(stockMeta.pickupLabel)}</span>
               </div>
 
               <div class="variant-panel">

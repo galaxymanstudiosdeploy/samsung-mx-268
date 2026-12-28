@@ -340,6 +340,8 @@ export function calculateBasketSummary(resolveByModelAndSelection) {
         promoNote: resolved.promoNote,
         sku: resolved.sku,
         stockStatus: resolved.stockStatus,
+        stockQty: resolved.stockQty,
+        pickupNote: resolved.pickupNote,
         modelId: resolved.id,
         categoryId: category.id,
         classId: cls.id
@@ -381,7 +383,9 @@ export function calculateBasketSummary(resolveByModelAndSelection) {
         carrierMaxTradeIn: 0,
         promoNote: acc.promoNote,
         sku: '',
-        stockStatus: null
+        stockStatus: null,
+        stockQty: null,
+        pickupNote: ''
       });
     }
   }

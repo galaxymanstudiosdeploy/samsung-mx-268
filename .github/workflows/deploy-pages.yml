@@ -3,6 +3,9 @@ name: Deploy SAMSUNG MX Advisory to GitHub Pages
 on:
   push:
     branches: ['main']
+  workflow_run:
+    workflows: ['Sync Best Buy Store #268 Pricing & Stock (Every 6 Hours)']
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -16,6 +19,7 @@ concurrency:
 
 jobs:
   build_and_deploy:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

@@ -112,7 +112,9 @@ export function renderBasketView({
           ` : `
             <div class="bby-product-list">
               ${summary.lines.map((line) => {
-                const stockMeta = line.stockStatus ? getStockMeta(line.stockStatus, cfg.storeId) : null;
+                const stockMeta = line.stockStatus
+                  ? getStockMeta(line.stockStatus, cfg.storeId, line.stockQty, line.pickupNote)
+                  : null;
                 return `
                   <article class="basket-line-card" style="--tier-color: var(${line.colorVar}); --tier-soft: var(${line.softVar});">
                     <div class="bby-product-thumb" style="width: 66px; height: 66px; color: var(${line.colorVar});">
@@ -163,6 +165,7 @@ export function renderBasketView({
                         <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
                           ${line.promoNote ? `<span class="promo-note-pill" style="padding: 2px 8px; font-size: 0.68rem;">${escapeHtml(line.promoNote)}</span>` : ''}
                           ${stockMeta ? `<span class="stock-pill ${stockMeta.badgeClass}">${escapeHtml(stockMeta.label)}</span>` : ''}
+                          ${stockMeta && line.stockStatus !== 'unchecked' ? `<span class="pickup-timing-chip">${escapeHtml(stockMeta.pickupLabel)}</span>` : ''}
                         </div>
                         <div class="qty-stepper" aria-label="Quantity for ${escapeHtml(line.name)}">
                           <button type="button" class="qty-btn" data-basket-qty="${escapeHtml(line.uid)}" data-delta="-1" aria-label="Decrease quantity">−</button>

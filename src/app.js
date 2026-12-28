@@ -43,10 +43,13 @@ import {
   formatMonthly,
   getBestBuyVariantUrl,
   saveTierPricing,
+  saveVariantStockSku,
+  bulkSaveVariantInventory,
   saveQuickFloorEdit,
   resetVariantAndTier,
   clearAllWeeklySales,
   cycleVariantStockStatus,
+  adjustVariantStockQty,
   compressImageFile,
   exportFloorDataJson,
   importFloorDataJson
@@ -103,9 +106,11 @@ const state = {
   photoMissingOnly: false,
   armedPhotoModelId: null,
   photoCardFeedback: {},
-  // Price Board state
+  // Price & Stock Board state
   priceCategoryFilter: 'all',
   priceOnSaleOnly: false,
+  priceStockFilter: 'all',
+  categoryInStockOnly: false,
   confirmResetSales: false,
   priceBoardToast: '',
   // Side-by-Side Compare, Qualifier & Basket state
@@ -164,6 +169,8 @@ const els = {
   floorEditForm: document.getElementById('floor-edit-form'),
   feModelId: document.getElementById('fe-model-id'),
   feStockGroup: document.getElementById('fe-stock-group'),
+  feStockQty: document.getElementById('fe-stock-qty'),
+  fePickupNote: document.getElementById('fe-pickup-note'),
   feSalePrice: document.getElementById('fe-sale-price'),
   feMsrp: document.getElementById('fe-msrp'),
   feSku: document.getElementById('fe-sku'),
@@ -668,6 +675,8 @@ function renderHubSpotlightDeals(sheetMeta) {
       <div class="deals-spotlight-grid">
         ${topDeals.map(({ cat, cls, model, resolved, pctOff }, idx) => {
           const sel = resolved.selection;
+          const cfg = getBestBuyConfig();
+          const stockMeta = getStockMeta(resolved.stockStatus, cfg.storeId, resolved.stockQty, resolved.pickupNote);
           return `
             <button
               type="button"
@@ -682,7 +691,10 @@ function renderHubSpotlightDeals(sheetMeta) {
             >
               <div class="deal-spot-top">
                 <span class="deal-save-hero">Save ${formatMoney(resolved.savings)}</span>
-                ${pctOff > 0 ? `<span class="deal-pct-badge">${pctOff}% OFF</span>` : ''}
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <span class="stock-pill ${stockMeta.badgeClass}" style="padding: 3px 8px; font-size: 0.66rem;">${escapeHtml(stockMeta.label)}</span>
+                  ${pctOff > 0 ? `<span class="deal-pct-badge">${pctOff}% OFF</span>` : ''}
+                </div>
               </div>
 
               <div class="deal-spot-body">
@@ -872,6 +884,8 @@ function renderPriceBoardView() {
         );
         const anySale = modelHasAnySale(model, cls);
         if (state.priceOnSaleOnly && !resolved.onSale && !anySale) continue;
+        if (state.priceStockFilter === 'in_stock' && resolved.stockStatus !== 'in_stock' && resolved.stockStatus !== 'low_stock') continue;
+        if (state.priceStockFilter === 'low_out' && resolved.stockStatus !== 'low_stock' && resolved.stockStatus !== 'out_of_stock' && resolved.stockStatus !== 'order') continue;
         entries.push({ cat, cls, model, resolved });
       }
     }
@@ -880,18 +894,28 @@ function renderPriceBoardView() {
   return `
     ${renderStudioSubnav()}
 
-    <section class="photo-progress-card" aria-label="Sunday Price Board Header">
+    <section class="photo-progress-card" aria-label="Sunday Price and Stock Board Header">
       <div class="photo-progress-top">
         <div>
-          <h2 class="section-title" style="margin-bottom: 2px;">Store #${escapeHtml(cfg.storeId)} Sunday Price &amp; Stock Board</h2>
+          <h2 class="section-title" style="margin-bottom: 2px;">Store #${escapeHtml(cfg.storeId)} Price &amp; Floor Stock Board</h2>
           <p class="section-sub" style="margin: 0;">
-            Prices checked <strong>${escapeHtml(sheetMeta.checkedDate)}</strong> · <strong>${sheetMeta.activeSalesCount} active promos</strong>. Updating a Sale Price applies automatically across all colors of that storage / size / LTE tier.
+            Checked <strong>${escapeHtml(sheetMeta.checkedDate)}</strong> · <strong>${sheetMeta.activeSalesCount} active promos</strong>. Update prices, tap <strong>− / +</strong> to adjust Concord Mills #${escapeHtml(cfg.storeId)} cage counts, or add pickup timing notes.
           </p>
+          <div class="stock-summary-strip" aria-label="Store #${escapeHtml(cfg.storeId)} Inventory Summary">
+            <span class="stock-pill in-stock">${sheetMeta.inStockCount} In Stock</span>
+            <span class="stock-pill low-stock">${sheetMeta.lowStockCount} Low Stock</span>
+            <span class="stock-pill out-stock">${sheetMeta.outOfStockCount} Out of Stock</span>
+            <span class="stock-pill order-stock">${sheetMeta.orderCount} Order / Ship</span>
+            <span class="live-price-pill">${sheetMeta.totalUnits} Units On Hand</span>
+          </div>
         </div>
         <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
           <span class="stock-pill ${diskActive ? 'in-stock' : 'neutral'}">
             ${diskActive ? 'Saving locally to floor-sheet.json' : 'Saved on this tablet'}
           </span>
+          <button type="button" class="secondary-pill-btn" style="min-height: 38px; padding: 0 14px; font-size: 0.76rem;" data-bulk-mark-instock="true">
+            <span>Mark Visible In Stock (Qty 4)</span>
+          </button>
           <button type="button" class="danger-pill-btn" data-reset-all-sales="true">
             ${state.confirmResetSales ? 'Tap Again to Clear All Weekly Sales' : 'Reset Weekly Sales'}
           </button>
@@ -900,7 +924,7 @@ function renderPriceBoardView() {
       ${state.priceBoardToast ? `<div class="photo-card-msg is-ok">${escapeHtml(state.priceBoardToast)}</div>` : ''}
     </section>
 
-    <div class="filter-strip" role="tablist" aria-label="Filter Price Board">
+    <div class="filter-strip" role="tablist" aria-label="Filter Price and Stock Board">
       <button
         type="button"
         class="filter-pill ${state.priceCategoryFilter === 'all' ? 'is-active' : ''}"
@@ -922,7 +946,21 @@ function renderPriceBoardView() {
         class="filter-pill ${state.priceOnSaleOnly ? 'is-active' : ''}"
         data-price-sale-only="toggle"
       >
-        ${state.priceOnSaleOnly ? `On Sale Only (${sheetMeta.activeSalesCount})` : `On Sale Only (${sheetMeta.activeSalesCount})`}
+        On Sale (${sheetMeta.activeSalesCount})
+      </button>
+      <button
+        type="button"
+        class="filter-pill ${state.priceStockFilter === 'in_stock' ? 'is-active' : ''}"
+        data-price-stock-filter="in_stock"
+      >
+        In Stock at #${escapeHtml(cfg.storeId)} (${sheetMeta.inStockCount + sheetMeta.lowStockCount})
+      </button>
+      <button
+        type="button"
+        class="filter-pill ${state.priceStockFilter === 'low_out' ? 'is-active' : ''}"
+        data-price-stock-filter="low_out"
+      >
+        Low / Out (${sheetMeta.lowStockCount + sheetMeta.outOfStockCount + sheetMeta.orderCount})
       </button>
     </div>
 
@@ -936,7 +974,7 @@ function renderPriceBoardView() {
         ${entries.map(({ cls, model, resolved }) => {
           const v = model.variants || {};
           const sel = resolved.selection;
-          const stockMeta = getStockMeta(resolved.stockStatus, cfg.storeId);
+          const stockMeta = getStockMeta(resolved.stockStatus, cfg.storeId, resolved.stockQty, resolved.pickupNote);
           const bbyUrl = getBestBuyVariantUrl(resolved);
 
           return `
@@ -1049,8 +1087,21 @@ function renderPriceBoardView() {
                 </div>
               </div>
 
+              <div class="price-input-wrap" style="margin-top: 2px;">
+                <label class="price-input-label" for="pb-pickup-${escapeHtml(model.id)}">Pickup / Cage Note (${escapeHtml(sel.color || 'Variant')})</label>
+                <input
+                  id="pb-pickup-${escapeHtml(model.id)}"
+                  class="price-inline-input"
+                  type="text"
+                  value="${escapeHtml(resolved.pickupNote)}"
+                  placeholder="${escapeHtml(stockMeta.pickupLabel)}"
+                  data-pb-pickup="${escapeHtml(resolved.variantKey)}"
+                  data-pb-model="${escapeHtml(model.id)}"
+                />
+              </div>
+
               <div class="floor-action-bar" style="padding-top: 6px;">
-                <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                <div class="stock-inventory-row">
                   <button
                     type="button"
                     class="stock-cycle-btn ${stockMeta.badgeClass}"
@@ -1060,6 +1111,11 @@ function renderPriceBoardView() {
                     ${resolved.stockStatus === 'in_stock' ? getNavIcon('check') : ''}
                     <span>${escapeHtml(stockMeta.label)} (${escapeHtml(sel.color || '')})</span>
                   </button>
+                  <div class="stock-qty-stepper" aria-label="On-hand unit count at Store #${escapeHtml(cfg.storeId)}">
+                    <button type="button" class="stock-qty-btn" data-stock-qty-model="${escapeHtml(model.id)}" data-delta="-1" aria-label="Decrease quantity">−</button>
+                    <span class="stock-qty-num">${resolved.stockQty !== null ? resolved.stockQty : '—'}</span>
+                    <button type="button" class="stock-qty-btn" data-stock-qty-model="${escapeHtml(model.id)}" data-delta="1" aria-label="Increase quantity">+</button>
+                  </div>
                   ${resolved.onSale ? `
                     <button
                       type="button"
@@ -1300,19 +1356,43 @@ function renderTierCardSummaryStrip(cls, resolvedModels, cfg) {
   const minPrice = prices.length ? Math.min(...prices) : null;
   const minMonthly24 = minPrice !== null ? +(minPrice / 24).toFixed(2) : null;
   const inStockCount = resolvedModels.filter((m) => m.stockStatus === 'in_stock').length;
+  const lowStockCount = resolvedModels.filter((m) => m.stockStatus === 'low_stock').length;
+  const outStockCount = resolvedModels.filter((m) => m.stockStatus === 'out_of_stock').length;
+  const orderCount = resolvedModels.filter((m) => m.stockStatus === 'order').length;
+  const totalUnits = resolvedModels.reduce(
+    (sum, m) => sum + (typeof m.stockQty === 'number' && m.stockQty > 0 ? m.stockQty : 0),
+    0
+  );
   const hasPromo = (cls.models || []).some((m) => modelHasAnySale(m, cls));
   const activeCarrier = resolvedModels[0]?.isCarrierPlan ? resolvedModels[0].carrierMeta : null;
   const minCarrierMonthly = activeCarrier && minPrice !== null
     ? +(minPrice / (activeCarrier.termMonths || 36)).toFixed(2)
     : null;
 
+  let stockBadgeHtml = `<span class="stock-pill neutral">Check #${escapeHtml(cfg.storeId)}</span>`;
+  if (inStockCount > 0) {
+    stockBadgeHtml = `<span class="stock-pill in-stock">${
+      totalUnits > 0
+        ? `In Stock · ${totalUnits} at #${escapeHtml(cfg.storeId)}`
+        : `${inStockCount}/${resolvedModels.length} In Stock · #${escapeHtml(cfg.storeId)}`
+    }</span>`;
+  } else if (lowStockCount > 0) {
+    stockBadgeHtml = `<span class="stock-pill low-stock">${
+      totalUnits > 0 ? `Low Stock · ${totalUnits} left` : `Low Stock · #${escapeHtml(cfg.storeId)}`
+    }</span>`;
+  } else if (outStockCount > 0) {
+    stockBadgeHtml = `<span class="stock-pill out-stock">Out of Stock · #${escapeHtml(cfg.storeId)}</span>`;
+  } else if (orderCount > 0) {
+    stockBadgeHtml = `<span class="stock-pill order-stock">Order / Ship</span>`;
+  }
+
   return `
     <div class="tier-live-strip">
       ${minPrice ? `<span class="live-price-pill">From ${formatMoney(minPrice)}</span>` : ''}
       ${minMonthly24 ? `<span class="finance-24-pill"><strong>${formatMonthly(minMonthly24)}</strong><span>· 24 mo 0%</span></span>` : ''}
       ${activeCarrier && minCarrierMonthly ? `<span class="carrier-badge is-${escapeHtml(activeCarrier.code)}">${escapeHtml(activeCarrier.label)} from ${formatMonthly(minCarrierMonthly)}/36m</span>` : ''}
+      ${stockBadgeHtml}
       <span class="stock-pill neutral">${resolvedModels.length} ${resolvedModels.length === 1 ? 'Model' : 'Models'}</span>
-      ${inStockCount > 0 ? `<span class="stock-pill in-stock">${inStockCount} In Stock · #${escapeHtml(cfg.storeId)}</span>` : ''}
       ${hasPromo ? `<span class="bby-save-badge">On Sale</span>` : ''}
     </div>
   `;
@@ -1320,10 +1400,17 @@ function renderTierCardSummaryStrip(cls, resolvedModels, cfg) {
 
 function renderCategoryView(cat) {
   const cfg = getBestBuyConfig();
-  const visibleClasses =
+  let visibleClasses =
     state.activeFilter === 'all'
       ? cat.classes
       : cat.classes.filter((cls) => cls.id === state.activeFilter);
+
+  if (state.categoryInStockOnly) {
+    visibleClasses = visibleClasses.filter((cls) => {
+      const resolvedModels = getResolvedModelsForClass(cls, state.modelSelections, getActiveSizeForClass(cls));
+      return resolvedModels.some((m) => m.stockStatus === 'in_stock' || m.stockStatus === 'low_stock');
+    });
+  }
 
   return `
     <div class="section-header">
@@ -1358,7 +1445,26 @@ function renderCategoryView(cat) {
           </button>
         `;
       }).join('')}
+      <button
+        class="filter-pill ${state.categoryInStockOnly ? 'is-active' : ''}"
+        type="button"
+        aria-pressed="${state.categoryInStockOnly}"
+        data-cat-instock-only="toggle"
+      >
+        In Stock at #${escapeHtml(cfg.storeId)} Only
+      </button>
     </div>
+
+    ${visibleClasses.length === 0 ? `
+      <div class="sys-card" style="text-align: center; padding: 36px;">
+        <h3 class="category-card-title">No ${escapeHtml(cat.name)} currently marked In Stock at #${escapeHtml(cfg.storeId)}</h3>
+        <p class="category-card-desc">Turn off the In Stock filter or open the <strong>Price &amp; Stock Board</strong> to stamp your current cage counts.</p>
+        <div class="bby-btn-row" style="justify-content: center; margin-top: 12px;">
+          <button type="button" class="secondary-pill-btn" data-cat-instock-only="toggle">Show All ${escapeHtml(cat.name)}</button>
+          <button type="button" class="primary-pill-btn" data-route="prices">Open Price &amp; Stock Board</button>
+        </div>
+      </div>
+    ` : ''}
 
     <section class="tier-grid" aria-label="${cat.name} Classes">
       ${visibleClasses.map((cls) => {
@@ -1706,7 +1812,7 @@ function renderFloorModelCards(item, activeSizeLabel) {
 
       <div class="bby-product-list">
         ${models.map((m) => {
-          const stockMeta = getStockMeta(m.stockStatus, cfg.storeId);
+          const stockMeta = getStockMeta(m.stockStatus, cfg.storeId, m.stockQty, m.pickupNote);
           const bbyUrl = getBestBuyVariantUrl(m);
           return `
             <article class="floor-model-card" style="--tier-color: var(${item.colorVar});">
@@ -1764,7 +1870,7 @@ function renderFloorModelCards(item, activeSizeLabel) {
                     </div>
                   ` : ''}
 
-                  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px;">
+                  <div class="stock-inventory-row">
                     <button
                       type="button"
                       class="stock-cycle-btn ${stockMeta.badgeClass}"
@@ -1774,6 +1880,12 @@ function renderFloorModelCards(item, activeSizeLabel) {
                       ${m.stockStatus === 'in_stock' ? getNavIcon('check') : ''}
                       <span>${escapeHtml(stockMeta.label)}</span>
                     </button>
+                    <div class="stock-qty-stepper" aria-label="Store #${escapeHtml(cfg.storeId)} unit count for ${escapeHtml(m.name)}">
+                      <button type="button" class="stock-qty-btn" data-stock-qty-model="${escapeHtml(m.id)}" data-delta="-1" aria-label="Decrease on-hand quantity">−</button>
+                      <span class="stock-qty-num">${m.stockQty !== null ? m.stockQty : '—'}</span>
+                      <button type="button" class="stock-qty-btn" data-stock-qty-model="${escapeHtml(m.id)}" data-delta="1" aria-label="Increase on-hand quantity">+</button>
+                    </div>
+                    <span class="pickup-timing-chip">${escapeHtml(stockMeta.pickupLabel)}</span>
                     ${m.sku ? `
                       <button
                         type="button"
@@ -2150,6 +2262,8 @@ function openFloorEditModal(modelId) {
   els.floorEditEyebrow.textContent = `Store #${cfg.storeId} · ${resolved.variantLabel}`;
   els.floorEditTitle.textContent = resolved.name;
   els.feModelId.value = resolved.id;
+  els.feStockQty.value = resolved.stockQty !== null && resolved.stockQty !== undefined ? String(resolved.stockQty) : '';
+  els.fePickupNote.value = resolved.pickupNote || '';
   els.feSalePrice.value = resolved.salePrice !== null ? String(resolved.salePrice) : '';
   els.feMsrp.value = resolved.msrp !== null && resolved.msrp !== undefined ? String(resolved.msrp) : '';
   els.feSku.value = resolved.sku || '';
@@ -2223,6 +2337,8 @@ els.floorEditForm.addEventListener('submit', async (e) => {
 
   await saveQuickFloorEdit(resolved, {
     stockStatus: state.editStockStatus,
+    stockQty: els.feStockQty.value.trim(),
+    pickupNote: els.fePickupNote.value.trim(),
     salePrice: els.feSalePrice.value.trim(),
     msrpOverride: msrpChanged ? msrpInput : '',
     sku: els.feSku.value.trim(),
@@ -2335,7 +2451,9 @@ async function runLiveApiWeeklySync() {
   renderWeeklySyncModalBody();
 
   let updatedDeals = 0;
+  let updatedStock = 0;
   let checkedClasses = 0;
+  const inventoryBatch = [];
 
   try {
     for (const cat of MX_CATEGORIES) {
@@ -2361,13 +2479,32 @@ async function runLiveApiWeeklySync() {
                   if (carrier === 'Unlocked' && (/\bat&t\b/i.test(pName) || /\bverizon\b/i.test(pName))) return false;
                   return true;
                 });
-                if (match && match.onSale && typeof match.salePrice === 'number') {
-                  const resolved = resolveModelVariant(model, { carrier, storage }, size);
+                if (!match) continue;
+                const resolved = resolveModelVariant(model, { carrier, storage }, size);
+                if (match.onSale && typeof match.salePrice === 'number') {
                   await saveTierPricing(resolved.tierKey, {
                     salePrice: match.salePrice,
                     promoNote: `${carrier && carrier !== 'Unlocked' ? `${carrier} ` : 'Best Buy '}Live Sale · Save ${formatMoney(match.dollarSavings || 0)}`
                   });
                   updatedDeals += 1;
+                }
+                if (match.storeAvailabilityChecked || match.inStockAtStore || match.onlineAvailability) {
+                  const stockStatus = match.inStockAtStore
+                    ? 'in_stock'
+                    : match.onlineAvailability
+                      ? 'order'
+                      : 'out_of_stock';
+                  inventoryBatch.push({
+                    variantKey: resolved.variantKey,
+                    sku: match.sku || '',
+                    stockStatus,
+                    pickupNote: match.inStockAtStore
+                      ? 'Pickup Today · 1 hr (Live API)'
+                      : match.onlineAvailability
+                        ? 'Order / Ship to #268 (Live API)'
+                        : 'Out at #268 (Live API)'
+                  });
+                  updatedStock += 1;
                 }
               }
             }
@@ -2375,7 +2512,10 @@ async function runLiveApiWeeklySync() {
         } catch {}
       }
     }
-    weeklySyncStatusHtml = `<div class="feedback-banner is-ok"><strong>Sync complete!</strong> Checked ${checkedClasses} MX classes and saved ${updatedDeals} active Best Buy deals to <code>floor-sheet.json</code>.</div>`;
+    if (inventoryBatch.length > 0) {
+      await bulkSaveVariantInventory(inventoryBatch);
+    }
+    weeklySyncStatusHtml = `<div class="feedback-banner is-ok"><strong>Sync complete!</strong> Checked ${checkedClasses} MX classes — saved <strong>${updatedDeals} live promos</strong> and <strong>${updatedStock} Store #${escapeHtml(getBestBuyConfig().storeId)} stock statuses</strong> to <code>floor-sheet.json</code>.</div>`;
     renderAll();
   } catch (err) {
     weeklySyncStatusHtml = `<div class="feedback-banner is-err">${escapeHtml(err?.message || 'Live sync failed.')}</div>`;
@@ -2609,6 +2749,18 @@ document.addEventListener('change', async (event) => {
     return;
   }
 
+  const pbPickup = event.target.closest('[data-pb-pickup]');
+  if (pbPickup) {
+    const variantKey = pbPickup.dataset.pbPickup;
+    const res = await saveVariantStockSku(variantKey, { pickupNote: pbPickup.value.trim() });
+    state.priceBoardToast = res.savedToDisk
+      ? 'Saved Store #268 pickup note to floor-sheet.json'
+      : 'Saved Store #268 pickup note on this tablet';
+    renderMainCanvas();
+    renderInspector();
+    return;
+  }
+
   const uploadInput = event.target.closest('[data-upload-photo]');
   if (uploadInput) {
     const modelId = uploadInput.dataset.uploadPhoto;
@@ -2759,6 +2911,61 @@ document.addEventListener('click', async (event) => {
   if (priceSaleToggle) {
     state.priceOnSaleOnly = !state.priceOnSaleOnly;
     renderMainCanvas();
+    return;
+  }
+
+  const priceStockBtn = event.target.closest('[data-price-stock-filter]');
+  if (priceStockBtn) {
+    const nextFilter = priceStockBtn.dataset.priceStockFilter;
+    state.priceStockFilter = state.priceStockFilter === nextFilter ? 'all' : nextFilter;
+    renderMainCanvas();
+    return;
+  }
+
+  const bulkInStockBtn = event.target.closest('[data-bulk-mark-instock]');
+  if (bulkInStockBtn) {
+    const updates = [];
+    for (const cat of MX_CATEGORIES) {
+      if (state.priceCategoryFilter !== 'all' && state.priceCategoryFilter !== cat.id) continue;
+      for (const cls of cat.classes) {
+        for (const model of cls.models || []) {
+          const resolved = resolveModelVariant(
+            model,
+            state.modelSelections[model.id],
+            cls.sizes ? getActiveSizeForClass(cls) : null
+          );
+          updates.push({
+            variantKey: resolved.variantKey,
+            stockStatus: 'in_stock',
+            stockQty: resolved.stockQty !== null && resolved.stockQty > 0 ? resolved.stockQty : 4
+          });
+        }
+      }
+    }
+    const res = await bulkSaveVariantInventory(updates);
+    state.priceBoardToast = res.savedToDisk
+      ? `Marked ${updates.length} visible items In Stock at Store #${getBestBuyConfig().storeId} (saved to floor-sheet.json).`
+      : `Marked ${updates.length} visible items In Stock on this tablet.`;
+    renderAll();
+    return;
+  }
+
+  const catInStockBtn = event.target.closest('[data-cat-instock-only]');
+  if (catInStockBtn) {
+    state.categoryInStockOnly = !state.categoryInStockOnly;
+    renderMainCanvas();
+    return;
+  }
+
+  const stockQtyBtn = event.target.closest('[data-stock-qty-model]');
+  if (stockQtyBtn) {
+    event.stopPropagation();
+    const target = getResolvedModel(stockQtyBtn.dataset.stockQtyModel);
+    if (target) {
+      await adjustVariantStockQty(target.resolved.variantKey, Number(stockQtyBtn.dataset.delta || 0));
+      renderMainCanvas();
+      renderInspector();
+    }
     return;
   }
 

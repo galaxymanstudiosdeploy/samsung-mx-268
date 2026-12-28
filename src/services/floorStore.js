@@ -8,10 +8,11 @@ const FLOOR_SHEET_STORAGE_KEY = 'mx-studio-floor-sheet-v3';
 const COLOR_PHOTOS_KEY = 'mx-studio-color-photos-v1';
 
 export const STOCK_STATES = [
-  { id: 'in_stock', label: 'In Stock · #268', shortLabel: 'In Stock', badgeClass: 'in-stock' },
-  { id: 'low_stock', label: 'Low Stock · #268', shortLabel: 'Low Stock', badgeClass: 'out-stock' },
-  { id: 'order', label: 'Order / Ship', shortLabel: 'Order / Ship', badgeClass: 'neutral' },
-  { id: 'unchecked', label: 'Check #268', shortLabel: 'Tap to set stock', badgeClass: 'neutral' }
+  { id: 'in_stock', label: 'In Stock · #268', shortLabel: 'In Stock', badgeClass: 'in-stock', defaultPickup: 'Pickup Today · 1 hr' },
+  { id: 'low_stock', label: 'Low Stock · #268', shortLabel: 'Low Stock', badgeClass: 'low-stock', defaultPickup: 'Few Left · Verify Cage' },
+  { id: 'out_of_stock', label: 'Out of Stock · #268', shortLabel: 'Out of Stock', badgeClass: 'out-stock', defaultPickup: 'Out at #268 · Check Ship' },
+  { id: 'order', label: 'Order / Ship', shortLabel: 'Order / Ship', badgeClass: 'order-stock', defaultPickup: 'Ship to Store · 2–3 days' },
+  { id: 'unchecked', label: 'Check #268', shortLabel: 'Tap to set stock', badgeClass: 'neutral', defaultPickup: 'Tap to set stock' }
 ];
 
 let bundledPhotoManifest = {};
@@ -139,15 +140,32 @@ export function getFloorSheetMeta() {
   const activeSalesCount = Object.values(tierPricing).filter(
     (entry) => entry && typeof entry.salePrice === 'number' && entry.salePrice > 0
   ).length;
-  const inStockCount = Object.values(variantOverrides).filter(
-    (entry) => entry && entry.stockStatus === 'in_stock'
-  ).length;
+  let inStockCount = 0;
+  let lowStockCount = 0;
+  let outOfStockCount = 0;
+  let orderCount = 0;
+  let totalUnits = 0;
+
+  for (const entry of Object.values(variantOverrides)) {
+    if (!entry) continue;
+    if (entry.stockStatus === 'in_stock') inStockCount += 1;
+    else if (entry.stockStatus === 'low_stock') lowStockCount += 1;
+    else if (entry.stockStatus === 'out_of_stock') outOfStockCount += 1;
+    else if (entry.stockStatus === 'order') orderCount += 1;
+    if (typeof entry.stockQty === 'number' && entry.stockQty > 0) {
+      totalUnits += entry.stockQty;
+    }
+  }
 
   return {
     checkedDate: floorSheetState.checkedDate || 'Not stamped',
     updatedAt: floorSheetState.updatedAt,
     activeSalesCount,
-    inStockCount
+    inStockCount,
+    lowStockCount,
+    outOfStockCount,
+    orderCount,
+    totalUnits
   };
 }
 
@@ -422,6 +440,9 @@ export function resolveModelVariant(model, selection = {}, forcedSize = null) {
     promoNote: tierOv.promoNote || (isCarrierPlan ? carrierMeta?.promoSummary || '' : ''),
     imageUrl,
     stockStatus: varOv.stockStatus || 'unchecked',
+    stockQty: typeof varOv.stockQty === 'number' ? varOv.stockQty : null,
+    pickupNote: varOv.pickupNote || '',
+    stockCheckedAt: varOv.stockCheckedAt || null,
     updatedAt: varOv.updatedAt || tierOv.updatedAt || null
   };
 }
@@ -478,11 +499,12 @@ export async function saveTierPricing(tierKey, { salePrice, msrpOverride, promoN
 }
 
 /**
- * Save exact variant SKU & Store #268 stock status (per color + tier)
+ * Save exact variant SKU, Store #268 stock status, on-hand unit count, and pickup timing (per color + tier)
  */
-export async function saveVariantStockSku(variantKey, { sku, stockStatus }) {
+export async function saveVariantStockSku(variantKey, { sku, stockStatus, stockQty, pickupNote }) {
   const map = { ...(floorSheetState.variantOverrides || {}) };
   const next = { ...(map[variantKey] || {}) };
+  const nowIso = new Date().toISOString();
 
   if (sku !== undefined) {
     const clean = String(sku || '').replace(/[^0-9]/g, '');
@@ -491,29 +513,94 @@ export async function saveVariantStockSku(variantKey, { sku, stockStatus }) {
   }
 
   if (stockStatus !== undefined) {
-    if (stockStatus && stockStatus !== 'unchecked') next.stockStatus = stockStatus;
-    else delete next.stockStatus;
+    if (stockStatus && stockStatus !== 'unchecked') {
+      next.stockStatus = stockStatus;
+      next.stockCheckedAt = nowIso;
+    } else {
+      delete next.stockStatus;
+      delete next.stockCheckedAt;
+    }
   }
 
-  if (Object.keys(next).filter((k) => k !== 'updatedAt').length === 0) {
+  if (stockQty !== undefined) {
+    if (stockQty === '' || stockQty === null || Number.isNaN(Number(stockQty))) {
+      delete next.stockQty;
+    } else {
+      next.stockQty = Math.max(0, Math.round(Number(stockQty)));
+      next.stockCheckedAt = nowIso;
+    }
+  }
+
+  if (pickupNote !== undefined) {
+    const cleanNote = String(pickupNote || '').trim();
+    if (cleanNote) next.pickupNote = cleanNote;
+    else delete next.pickupNote;
+  }
+
+  if (Object.keys(next).filter((k) => k !== 'updatedAt' && k !== 'stockCheckedAt').length === 0) {
     delete map[variantKey];
   } else {
-    next.updatedAt = new Date().toISOString();
+    next.updatedAt = nowIso;
     map[variantKey] = next;
   }
 
   floorSheetState = {
     ...floorSheetState,
-    updatedAt: new Date().toISOString(),
+    updatedAt: nowIso,
     variantOverrides: map
   };
 
   return persistFloorSheetToDisk();
 }
 
-export async function saveQuickFloorEdit(resolved, { salePrice, msrpOverride, promoNote, sku, stockStatus }) {
+export async function bulkSaveVariantInventory(updates = []) {
+  if (!Array.isArray(updates) || updates.length === 0) return { ok: true, savedToDisk: false };
+  const map = { ...(floorSheetState.variantOverrides || {}) };
+  const nowIso = new Date().toISOString();
+
+  for (const item of updates) {
+    if (!item?.variantKey) continue;
+    const next = { ...(map[item.variantKey] || {}) };
+    if (item.sku !== undefined) {
+      const clean = String(item.sku || '').replace(/[^0-9]/g, '');
+      if (clean) next.sku = clean;
+    }
+    if (item.stockStatus !== undefined) {
+      if (item.stockStatus && item.stockStatus !== 'unchecked') {
+        next.stockStatus = item.stockStatus;
+        next.stockCheckedAt = nowIso;
+      } else {
+        delete next.stockStatus;
+      }
+    }
+    if (item.stockQty !== undefined) {
+      if (item.stockQty === null || item.stockQty === '') delete next.stockQty;
+      else next.stockQty = Math.max(0, Math.round(Number(item.stockQty)));
+    }
+    if (item.pickupNote !== undefined) {
+      const cleanNote = String(item.pickupNote || '').trim();
+      if (cleanNote) next.pickupNote = cleanNote;
+      else delete next.pickupNote;
+    }
+    next.updatedAt = nowIso;
+    map[item.variantKey] = next;
+  }
+
+  floorSheetState = {
+    ...floorSheetState,
+    checkedDate: formatTodayStamp(),
+    updatedAt: nowIso,
+    variantOverrides: map
+  };
+  return persistFloorSheetToDisk();
+}
+
+export async function saveQuickFloorEdit(
+  resolved,
+  { salePrice, msrpOverride, promoNote, sku, stockStatus, stockQty, pickupNote }
+) {
   await saveTierPricing(resolved.tierKey, { salePrice, msrpOverride, promoNote });
-  return saveVariantStockSku(resolved.variantKey, { sku, stockStatus });
+  return saveVariantStockSku(resolved.variantKey, { sku, stockStatus, stockQty, pickupNote });
 }
 
 export async function resetVariantAndTier(resolved) {
@@ -555,24 +642,49 @@ export async function clearAllWeeklySales() {
 }
 
 export async function cycleVariantStockStatus(variantKey) {
-  const current = (floorSheetState.variantOverrides || {})[variantKey]?.stockStatus || 'unchecked';
-  const order = ['in_stock', 'low_stock', 'order', 'unchecked'];
+  const curOv = (floorSheetState.variantOverrides || {})[variantKey] || {};
+  const current = curOv.stockStatus || 'unchecked';
+  const order = ['in_stock', 'low_stock', 'out_of_stock', 'order', 'unchecked'];
   const nextStatus = order[(order.indexOf(current) + 1) % order.length];
-  await saveVariantStockSku(variantKey, { stockStatus: nextStatus });
+  let nextQty = curOv.stockQty;
+  if (nextStatus === 'out_of_stock' || nextStatus === 'order') nextQty = 0;
+  else if (nextStatus === 'unchecked') nextQty = null;
+  else if (nextStatus === 'low_stock' && (nextQty === null || nextQty === undefined || nextQty === 0 || nextQty > 2)) {
+    nextQty = 1;
+  } else if (nextStatus === 'in_stock' && (nextQty === null || nextQty === undefined || nextQty < 1)) {
+    nextQty = 3;
+  }
+  await saveVariantStockSku(variantKey, { stockStatus: nextStatus, stockQty: nextQty });
   return nextStatus;
 }
 
-export function getStockMeta(stockStatus, storeId = '268') {
-  const base = STOCK_STATES.find((s) => s.id === stockStatus) || STOCK_STATES[3];
-  const label =
-    base.id === 'in_stock'
-      ? `In Stock · #${storeId}`
-      : base.id === 'low_stock'
-        ? `Low Stock · #${storeId}`
-        : base.id === 'order'
-          ? 'Order / Ship'
-          : `Check #${storeId}`;
-  return { ...base, label };
+export async function adjustVariantStockQty(variantKey, delta) {
+  const curOv = (floorSheetState.variantOverrides || {})[variantKey] || {};
+  const fallbackBase =
+    curOv.stockStatus === 'in_stock' ? 3 : curOv.stockStatus === 'low_stock' ? 1 : 0;
+  const currentQty = typeof curOv.stockQty === 'number' ? curOv.stockQty : fallbackBase;
+  const nextQty = Math.max(0, currentQty + Number(delta || 0));
+  const nextStatus = nextQty === 0 ? 'out_of_stock' : nextQty <= 2 ? 'low_stock' : 'in_stock';
+  await saveVariantStockSku(variantKey, { stockStatus: nextStatus, stockQty: nextQty });
+  return { stockQty: nextQty, stockStatus: nextStatus };
+}
+
+export function getStockMeta(stockStatus, storeId = '268', stockQty = null, pickupNote = '') {
+  const base = STOCK_STATES.find((s) => s.id === stockStatus) || STOCK_STATES[4];
+  const hasQty = typeof stockQty === 'number' && !Number.isNaN(stockQty);
+  let label = `Check #${storeId}`;
+  if (base.id === 'in_stock') {
+    label = hasQty && stockQty > 0 ? `In Stock · ${stockQty} at #${storeId}` : `In Stock · #${storeId}`;
+  } else if (base.id === 'low_stock') {
+    label = hasQty && stockQty > 0 ? `Low Stock · ${stockQty} left` : `Low Stock · #${storeId}`;
+  } else if (base.id === 'out_of_stock') {
+    label = `Out of Stock · #${storeId}`;
+  } else if (base.id === 'order') {
+    label = 'Order / Ship';
+  }
+
+  const pickupLabel = String(pickupNote || '').trim() || base.defaultPickup;
+  return { ...base, label, pickupLabel, stockQty: hasQty ? stockQty : null };
 }
 
 export function getBestBuyVariantUrl(resolvedModel) {

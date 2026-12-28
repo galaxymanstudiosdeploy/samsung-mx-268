@@ -1192,14 +1192,34 @@ button:focus-visible {
   color: #34D399;
 }
 
-.stock-pill.out-stock {
-  background: rgba(245, 158, 11, 0.14);
+.stock-pill.low-stock {
+  background: rgba(245, 158, 11, 0.16);
   color: #B45309;
 }
 
-[data-theme='dark'] .stock-pill.out-stock {
-  background: rgba(245, 158, 11, 0.18);
+[data-theme='dark'] .stock-pill.low-stock {
+  background: rgba(245, 158, 11, 0.22);
   color: #FBBF24;
+}
+
+.stock-pill.out-stock {
+  background: rgba(239, 68, 68, 0.14);
+  color: #DC2626;
+}
+
+[data-theme='dark'] .stock-pill.out-stock {
+  background: rgba(239, 68, 68, 0.22);
+  color: #F87171;
+}
+
+.stock-pill.order-stock {
+  background: rgba(26, 86, 219, 0.13);
+  color: #1D4ED8;
+}
+
+[data-theme='dark'] .stock-pill.order-stock {
+  background: rgba(96, 165, 250, 0.2);
+  color: #93C5FD;
 }
 
 .stock-pill.neutral {
@@ -1733,15 +1753,112 @@ button:focus-visible {
   color: #34D399;
 }
 
-.stock-cycle-btn.out-stock {
-  background: rgba(245, 158, 11, 0.15);
+.stock-cycle-btn.low-stock {
+  background: rgba(245, 158, 11, 0.16);
   color: #B45309;
-  border-color: rgba(245, 158, 11, 0.28);
+  border-color: rgba(245, 158, 11, 0.3);
+}
+
+[data-theme='dark'] .stock-cycle-btn.low-stock {
+  background: rgba(245, 158, 11, 0.22);
+  color: #FBBF24;
+}
+
+.stock-cycle-btn.out-stock {
+  background: rgba(239, 68, 68, 0.14);
+  color: #DC2626;
+  border-color: rgba(239, 68, 68, 0.28);
 }
 
 [data-theme='dark'] .stock-cycle-btn.out-stock {
-  background: rgba(245, 158, 11, 0.2);
-  color: #FBBF24;
+  background: rgba(239, 68, 68, 0.22);
+  color: #F87171;
+}
+
+.stock-cycle-btn.order-stock {
+  background: rgba(26, 86, 219, 0.13);
+  color: #1D4ED8;
+  border-color: rgba(26, 86, 219, 0.26);
+}
+
+[data-theme='dark'] .stock-cycle-btn.order-stock {
+  background: rgba(96, 165, 250, 0.2);
+  color: #93C5FD;
+}
+
+/* Inline On-Hand Unit Stepper & Pickup Timing Tag */
+.stock-inventory-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.stock-qty-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-sm);
+}
+
+.stock-qty-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: none;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 800;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  transition: background-color var(--dur-fast) var(--ease-oneui),
+    transform var(--dur-fast) var(--ease-oneui);
+}
+
+.stock-qty-btn:hover {
+  background: var(--accent-primary-soft);
+  color: var(--accent-primary);
+}
+
+.stock-qty-btn:active {
+  transform: scale(0.92);
+}
+
+.stock-qty-num {
+  min-width: 28px;
+  padding: 0 4px;
+  text-align: center;
+  font-size: 0.74rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.pickup-timing-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.69rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.stock-summary-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
 }
 
 .stock-cycle-btn.neutral {
@@ -1782,7 +1899,7 @@ button:focus-visible {
 
 .stock-segment-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(126px, 1fr));
   gap: 8px;
 }
 
