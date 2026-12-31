@@ -72,7 +72,8 @@ export async function nativeFetchJson(url) {
   const res = await nativeFetchText(url);
   let json = null;
   try {
-    json = res.body ? JSON.parse(res.body) : null;
+    const clean = String(res.body || '').replace(/^\uFEFF/, '');
+    json = clean ? JSON.parse(clean) : null;
   } catch {
     json = { error: res.body || `HTTP ${res.status}` };
   }

@@ -79,7 +79,7 @@ function Get-PhotoManifestHash {
 function Save-PhotoManifestHash {
   param([hashtable]$Map)
   $Json = if ($Map.Count -eq 0) { '{}' } else { $Map | ConvertTo-Json -Depth 4 }
-  [System.IO.File]::WriteAllText($ManifestPath, $Json, [System.Text.Encoding]::UTF8)
+  [System.IO.File]::WriteAllText($ManifestPath, $Json, [System.Text.UTF8Encoding]::new($false))
 }
 
 function Convert-KeyToSlug {
@@ -127,7 +127,7 @@ function Handle-FloorApi {
         return
       }
       $Pretty = $Parsed | ConvertTo-Json -Depth 10
-      [System.IO.File]::WriteAllText($FloorSheetPath, $Pretty, [System.Text.Encoding]::UTF8)
+      [System.IO.File]::WriteAllText($FloorSheetPath, $Pretty, [System.Text.UTF8Encoding]::new($false))
       Send-JsonResponse -Response $Context.Response -StatusCode 200 -JsonBody '{"ok":true,"path":"./assets/products/floor-sheet.json"}'
     } catch {
       Send-JsonResponse -Response $Context.Response -StatusCode 500 -JsonBody ('{"ok":false,"error":"' + ($_.Exception.Message -replace '"', "'") + '"}')
