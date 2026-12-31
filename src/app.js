@@ -2669,10 +2669,10 @@ els.weeklySyncBody.addEventListener('click', async (e) => {
   }
 
   if (e.target.closest('#ws-reload-sheet')) {
-    await initBundledAssets();
+    await initBundledAssets({ forceRemote: true });
     renderAll();
     const meta = getFloorSheetMeta();
-    weeklySyncStatusHtml = `<div class="feedback-banner is-ok"><strong>Reloaded!</strong> Loaded ${meta.activeSalesCount} active deals (checked ${escapeHtml(meta.checkedDate)}).</div>`;
+    weeklySyncStatusHtml = `<div class="feedback-banner is-ok"><strong>Synced Latest Pricing!</strong> Loaded ${meta.activeSalesCount} active offers (checked <strong>${escapeHtml(meta.checkedDate)}</strong>).</div>`;
     renderWeeklySyncModalBody();
     return;
   }

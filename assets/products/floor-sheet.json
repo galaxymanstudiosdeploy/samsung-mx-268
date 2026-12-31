@@ -1,7 +1,7 @@
 ﻿{
   "version": 3,
   "checkedDate": "Dec 31, 2026",
-  "updatedAt": "2026-12-31T17:04:00Z",
+  "updatedAt": "2026-12-31T17:12:00Z",
   "tierPricing": {
     "galaxy-a17-5g::128GB": {
       "salePrice": 219.99,
@@ -58,14 +58,6 @@
     "galaxy-s26-plus::256GB::Verizon": {
       "salePrice": 949.99,
       "promoNote": "Verizon Upgrade Deal · $250 Instant Off + up to $1,200 trade-in"
-    },
-    "galaxy-s26-ultra::256GB": {
-      "salePrice": 1049.99,
-      "promoNote": "Best Buy Year-End Sale · Save $350 (Ends Dec 31)"
-    },
-    "galaxy-s26-ultra::512GB": {
-      "salePrice": 1249.99,
-      "promoNote": "Best Buy Year-End Sale · Save $350 (Ends Dec 31)"
     },
     "galaxy-s26-ultra::256GB::AT&T": {
       "salePrice": 1299.99,

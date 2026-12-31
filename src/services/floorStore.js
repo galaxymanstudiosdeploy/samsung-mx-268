@@ -75,10 +75,11 @@ async function persistFloorSheetToDisk() {
   return { ok: true, savedToDisk: false };
 }
 
-export async function initBundledAssets() {
+export async function initBundledAssets({ forceRemote = false } = {}) {
+  const bust = Date.now();
   // 1. Load bundled photos manifest
   try {
-    const res = await fetch('./assets/products/manifest.json', { cache: 'no-store' });
+    const res = await fetch(`./assets/products/manifest.json?t=${bust}`, { cache: 'no-store' });
     if (res.ok) {
       const json = await res.json();
       if (json && typeof json === 'object') bundledPhotoManifest = json;
@@ -96,27 +97,41 @@ export async function initBundledAssets() {
     }
   } catch {}
 
-  // 2. Load bundled floor-sheet.json (verified current prices & saved weekly promos)
+  // 2. Load bundled / GitHub Pages floor-sheet.json with cache-busting so fresh prices always arrive
   let diskSheet = null;
   try {
-    const res = await fetch(localSaverAvailable ? '/api/floor/get' : './assets/products/floor-sheet.json', {
-      cache: 'no-store'
-    });
+    const targetUrl = localSaverAvailable
+      ? '/api/floor/get'
+      : `./assets/products/floor-sheet.json?t=${bust}`;
+    const res = await fetch(targetUrl, { cache: 'no-store' });
     if (res.ok) {
       const parsed = await res.json();
       if (parsed && typeof parsed === 'object') diskSheet = parsed;
     }
   } catch {}
 
-  // 2b. Inside native Android APK: also check GitHub Pages for newer 6-hour/weekly OTA floor-sheet updates
-  if (isAndroidNativeApp()) {
+  // 2b. Inside native Android APK (or explicit forceRemote): pull latest OTA floor-sheet.json from GitHub Pages
+  if (isAndroidNativeApp() || (forceRemote && !localSaverAvailable)) {
     try {
-      const remoteRes = await nativeFetchJson(`${REMOTE_OTA_FLOOR_SHEET_URL}?t=${Date.now()}`);
-      if (remoteRes.ok && remoteRes.data && typeof remoteRes.data === 'object') {
-        const remoteTime = remoteRes.data.updatedAt ? new Date(remoteRes.data.updatedAt).getTime() : 0;
+      const remoteUrl = `${REMOTE_OTA_FLOOR_SHEET_URL}?t=${bust}`;
+      let remoteData = null;
+      if (isAndroidNativeApp()) {
+        const remoteRes = await nativeFetchJson(remoteUrl);
+        if (remoteRes.ok && remoteRes.data && typeof remoteRes.data === 'object') {
+          remoteData = remoteRes.data;
+        }
+      } else {
+        const remoteRes = await fetch(remoteUrl, { cache: 'no-store' });
+        if (remoteRes.ok) {
+          const parsed = await remoteRes.json();
+          if (parsed && typeof parsed === 'object') remoteData = parsed;
+        }
+      }
+      if (remoteData) {
+        const remoteTime = remoteData.updatedAt ? new Date(remoteData.updatedAt).getTime() : 0;
         const diskTime = diskSheet?.updatedAt ? new Date(diskSheet.updatedAt).getTime() : 0;
-        if (remoteTime >= diskTime) {
-          diskSheet = remoteRes.data;
+        if (forceRemote || remoteTime >= diskTime) {
+          diskSheet = remoteData;
         }
       }
     } catch {}
@@ -125,18 +140,25 @@ export async function initBundledAssets() {
   if (diskSheet) {
     const diskTime = diskSheet.updatedAt ? new Date(diskSheet.updatedAt).getTime() : 0;
     const localTime = floorSheetState.updatedAt ? new Date(floorSheetState.updatedAt).getTime() : 0;
-    // Prefer disk sheet when localSaver is active or when disk sheet is newer / local is empty
     const localHasData =
       Object.keys(floorSheetState.tierPricing || {}).length > 0 ||
       Object.keys(floorSheetState.variantOverrides || {}).length > 0;
+    const dateChanged = Boolean(diskSheet.checkedDate && diskSheet.checkedDate !== floorSheetState.checkedDate);
 
-    if (localSaverAvailable || !localHasData || diskTime >= localTime) {
+    if (forceRemote || localSaverAvailable || !localHasData || dateChanged || diskTime >= localTime) {
+      // Always adopt newer pricing & checkedDate while preserving local tablet stock overrides
+      const mergedVariants = localSaverAvailable
+        ? diskSheet.variantOverrides || {}
+        : {
+            ...(diskSheet.variantOverrides || {}),
+            ...(floorSheetState.variantOverrides || {})
+          };
       floorSheetState = {
         version: 3,
         checkedDate: diskSheet.checkedDate || '',
-        updatedAt: diskSheet.updatedAt || null,
+        updatedAt: diskSheet.updatedAt || new Date().toISOString(),
         tierPricing: diskSheet.tierPricing || {},
-        variantOverrides: diskSheet.variantOverrides || {}
+        variantOverrides: mergedVariants
       };
       saveLocalFloorSheetMirror();
     }
