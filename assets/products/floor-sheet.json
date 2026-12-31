@@ -1,169 +1,205 @@
 ﻿{
-    "version":  3,
-    "checkedDate":  "Dec 19, 2026",
-    "updatedAt":  "2026-12-28T06:42:34.899Z",
-    "tierPricing":  {
-                        "galaxy-a17-5g::128GB::AT\u0026T":  {
-                                                                "salePrice":  199.99,
-                                                                "promoNote":  "AT\u0026T Deal · As low as $1.99/mo on Unlimited (Save $45)"
-                                                            },
-                        "galaxy-a17-5g::128GB::Verizon":  {
-                                                              "salePrice":  199.99,
-                                                              "promoNote":  "Verizon Deal · Free ($0/mo) w/ new MyPlan line (Save $45)"
-                                                          },
-                        "galaxy-a37-5g::128GB::AT\u0026T":  {
-                                                                "salePrice":  399.99,
-                                                                "promoNote":  "AT\u0026T Deal · As low as $5.99/mo on Unlimited (Save $50)"
-                                                            },
-                        "galaxy-a37-5g::128GB::Verizon":  {
-                                                              "salePrice":  399.99,
-                                                              "promoNote":  "Verizon Deal · Up to $400 off w/ MyPlan or trade-in (Save $50)"
-                                                          },
-                        "galaxy-s26::256GB":  {
-                                                  "salePrice":  849.99,
-                                                  "promoNote":  "Best Buy Holiday Deal · Dec 19"
-                                              },
-                        "galaxy-s26::512GB":  {
-                                                  "salePrice":  949.99,
-                                                  "promoNote":  "Best Buy Holiday Deal · Save $250"
-                                              },
-                        "galaxy-s26::256GB::AT\u0026T":  {
-                                                             "salePrice":  899.99,
-                                                             "promoNote":  "AT\u0026T Activation · Save $100 + up to $1,000 off w/ trade-in"
-                                                         },
-                        "galaxy-s26::512GB::AT\u0026T":  {
-                                                             "salePrice":  1099.99,
-                                                             "promoNote":  "AT\u0026T Activation · Save $100 + up to $1,000 off w/ trade-in"
-                                                         },
-                        "galaxy-s26::256GB::Verizon":  {
-                                                           "salePrice":  899.99,
-                                                           "promoNote":  "Verizon Activation · Save $100 + up to $1,000 off w/ MyPlan"
-                                                       },
-                        "galaxy-s26::512GB::Verizon":  {
-                                                           "salePrice":  1099.99,
-                                                           "promoNote":  "Verizon Activation · Save $100 + up to $1,000 off w/ MyPlan"
-                                                       },
-                        "galaxy-s26-plus::256GB":  {
-                                                       "salePrice":  1049.99,
-                                                       "promoNote":  "Best Buy Holiday Deal · Save $150"
-                                                   },
-                        "galaxy-s26-plus::256GB::AT\u0026T":  {
-                                                                  "salePrice":  1099.99,
-                                                                  "promoNote":  "AT\u0026T Activation · Save $100 + up to $1,200 off w/ trade-in"
-                                                              },
-                        "galaxy-s26-plus::256GB::Verizon":  {
-                                                                "salePrice":  949.99,
-                                                                "promoNote":  "Verizon Upgrade Deal · $250 Instant Off + up to $1,200 trade-in"
-                                                            },
-                        "galaxy-s26-ultra::256GB":  {
-                                                        "salePrice":  997.49,
-                                                        "promoNote":  "Best Buy Last-Minute Deal · Save $402.50"
-                                                    },
-                        "galaxy-s26-ultra::512GB":  {
-                                                        "salePrice":  1187.49,
-                                                        "promoNote":  "Best Buy Last-Minute Deal · Save $412.50"
-                                                    },
-                        "galaxy-s26-ultra::256GB::AT\u0026T":  {
-                                                                   "salePrice":  1299.99,
-                                                                   "promoNote":  "AT\u0026T Activation · Save $100 + up to $1,200 any-condition trade-in"
-                                                               },
-                        "galaxy-s26-ultra::512GB::AT\u0026T":  {
-                                                                   "salePrice":  1449.99,
-                                                                   "promoNote":  "AT\u0026T Activation · Save $150 + up to $1,200 any-condition trade-in"
-                                                               },
-                        "galaxy-s26-ultra::256GB::Verizon":  {
-                                                                 "salePrice":  1299.99,
-                                                                 "promoNote":  "Verizon Activation · Save $100 + up to $1,200 off w/ MyPlan"
-                                                             },
-                        "galaxy-s26-ultra::512GB::Verizon":  {
-                                                                 "salePrice":  1349.99,
-                                                                 "promoNote":  "Verizon Upgrade Deal · $250 Instant Off + up to $1,200 MyPlan trade-in"
-                                                             },
-                        "galaxy-z-flip8::256GB":  {
-                                                      "salePrice":  999.99,
-                                                      "promoNote":  "Best Buy Holiday Deal · Save $200"
-                                                  },
-                        "galaxy-z-flip8::256GB::AT\u0026T":  {
-                                                                 "salePrice":  1099.99,
-                                                                 "promoNote":  "AT\u0026T Activation · Up to $1,200 off (Free w/ trade-in)"
-                                                             },
-                        "galaxy-z-flip8::256GB::Verizon":  {
-                                                               "salePrice":  1099.99,
-                                                               "promoNote":  "Verizon Activation · Up to $1,200 off w/ MyPlan trade-in"
-                                                           },
-                        "galaxy-z-fold8::256GB":  {
-                                                      "salePrice":  1699.99,
-                                                      "promoNote":  "Best Buy Holiday Deal · Save $200"
-                                                  },
-                        "galaxy-z-fold8::256GB::AT\u0026T":  {
-                                                                 "salePrice":  1799.99,
-                                                                 "promoNote":  "AT\u0026T Activation · Up to $1,900 off w/ trade-in ($1,200 any cond.)"
-                                                             },
-                        "galaxy-z-fold8::256GB::Verizon":  {
-                                                               "salePrice":  1799.99,
-                                                               "promoNote":  "Verizon Activation · Up to $1,200 off w/ MyPlan trade-in"
-                                                           },
-                        "galaxy-z-fold8-ultra::256GB":  {
-                                                            "salePrice":  1799.99,
-                                                            "promoNote":  "Best Buy Holiday Deal · Save $300"
-                                                        },
-                        "galaxy-z-fold8-ultra::256GB::AT\u0026T":  {
-                                                                       "salePrice":  1999.99,
-                                                                       "promoNote":  "AT\u0026T Activation · Up to $1,900 off w/ high-tier trade-in"
-                                                                   },
-                        "galaxy-z-fold8-ultra::256GB::Verizon":  {
-                                                                     "salePrice":  1999.99,
-                                                                     "promoNote":  "Verizon Activation · Up to $1,200 off w/ MyPlan trade-in"
-                                                                 },
-                        "galaxy-tab-s11-ultra::512GB":  {
-                                                            "salePrice":  1099.99,
-                                                            "promoNote":  "Best Buy Holiday Deal · Save $400"
-                                                        },
-                        "galaxy-tab-s10-fe::128GB":  {
-                                                         "salePrice":  349.99,
-                                                         "promoNote":  "Best Buy Holiday Deal · S Pen Incl."
-                                                     },
-                        "galaxy-tab-s10-fe-plus::128GB":  {
-                                                              "salePrice":  499.99,
-                                                              "promoNote":  "Best Buy Holiday Deal · Save $200"
-                                                          },
-                        "galaxy-tab-a11-plus::128GB":  {
-                                                           "salePrice":  199.99,
-                                                           "promoNote":  "Best Buy Holiday Deal · Save $80"
-                                                       },
-                        "galaxy-tab-a11-plus::256GB":  {
-                                                           "salePrice":  279.99,
-                                                           "promoNote":  "Best Buy Holiday Deal · Save $100"
-                                                       },
-                        "galaxy-book6::16\"::512GB":  {
-                                                          "salePrice":  1029.99,
-                                                          "promoNote":  "Best Buy Holiday Deal · Save $220"
-                                                      },
-                        "galaxy-book6-pro::14\"::512GB":  {
-                                                              "salePrice":  1299.99,
-                                                              "promoNote":  "Best Buy Last-Minute Deal · Save $500"
-                                                          },
-                        "galaxy-book-edge::16\"::512GB":  {
-                                                              "salePrice":  869.99,
-                                                              "promoNote":  "Best Buy Clearance · Save $580"
-                                                          },
-                        "galaxy-buds4-pro":  {
-                                                 "salePrice":  209.99,
-                                                 "promoNote":  "Best Buy Holiday / Member Deal"
-                                             },
-                        "galaxy-watch8-classic::46mm::Wi-Fi / BT":  {
-                                                                        "salePrice":  349.99,
-                                                                        "promoNote":  "Best Buy Holiday Deal · Save $150"
-                                                                    },
-                        "galaxy-ring":  {
-                                            "salePrice":  379.99,
-                                            "promoNote":  "Best Buy Holiday Promo · Size Before You Buy"
-                                        }
-                    },
-    "variantOverrides":  {
-                             "galaxy-s26::256GB::Black":  {
-                                                              "stockStatus":  "order",
-                                                              "updatedAt":  "2026-12-28T06:41:56.813Z"
-                                                          }
-                         }
+  "version": 3,
+  "checkedDate": "Dec 31, 2026",
+  "updatedAt": "2026-12-31T17:04:00Z",
+  "tierPricing": {
+    "galaxy-a17-5g::128GB": {
+      "salePrice": 219.99,
+      "promoNote": "Best Buy Year-End Deal · Save $25"
+    },
+    "galaxy-a17-5g::128GB::AT&T": {
+      "salePrice": 199.99,
+      "promoNote": "AT&T Year-End Deal · As low as $1.99/mo on Unlimited"
+    },
+    "galaxy-a17-5g::128GB::Verizon": {
+      "salePrice": 199.99,
+      "promoNote": "Verizon Year-End Deal · Free ($0/mo) w/ new MyPlan line"
+    },
+    "galaxy-a37-5g::128GB::AT&T": {
+      "salePrice": 399.99,
+      "promoNote": "AT&T Deal · As low as $5.99/mo on Unlimited (Save $50)"
+    },
+    "galaxy-a37-5g::128GB::Verizon": {
+      "salePrice": 399.99,
+      "promoNote": "Verizon Deal · Up to $400 off w/ MyPlan or trade-in"
+    },
+    "galaxy-s26::256GB": {
+      "salePrice": 849.99,
+      "promoNote": "Best Buy Year-End Deal · Save $150"
+    },
+    "galaxy-s26::512GB": {
+      "salePrice": 949.99,
+      "promoNote": "Best Buy Year-End Deal · Save $250"
+    },
+    "galaxy-s26::256GB::AT&T": {
+      "salePrice": 899.99,
+      "promoNote": "AT&T Activation · Save $100 + up to $1,000 off w/ trade-in"
+    },
+    "galaxy-s26::512GB::AT&T": {
+      "salePrice": 1099.99,
+      "promoNote": "AT&T Activation · Save $100 + up to $1,000 off w/ trade-in"
+    },
+    "galaxy-s26::256GB::Verizon": {
+      "salePrice": 799.99,
+      "promoNote": "Verizon Year-End Deal · Save $200 + up to $1,000 MyPlan trade-in"
+    },
+    "galaxy-s26::512GB::Verizon": {
+      "salePrice": 1099.99,
+      "promoNote": "Verizon Activation · Save $100 + up to $1,000 off w/ MyPlan"
+    },
+    "galaxy-s26-plus::256GB": {
+      "salePrice": 1049.99,
+      "promoNote": "Best Buy Year-End Deal · Save $150"
+    },
+    "galaxy-s26-plus::256GB::AT&T": {
+      "salePrice": 1099.99,
+      "promoNote": "AT&T Activation · Save $100 + up to $1,200 off w/ trade-in"
+    },
+    "galaxy-s26-plus::256GB::Verizon": {
+      "salePrice": 949.99,
+      "promoNote": "Verizon Upgrade Deal · $250 Instant Off + up to $1,200 trade-in"
+    },
+    "galaxy-s26-ultra::256GB": {
+      "salePrice": 1049.99,
+      "promoNote": "Best Buy Year-End Sale · Save $350 (Ends Dec 31)"
+    },
+    "galaxy-s26-ultra::512GB": {
+      "salePrice": 1249.99,
+      "promoNote": "Best Buy Year-End Sale · Save $350 (Ends Dec 31)"
+    },
+    "galaxy-s26-ultra::256GB::AT&T": {
+      "salePrice": 1299.99,
+      "promoNote": "AT&T Activation · Save $100 + up to $1,200 any-condition trade-in"
+    },
+    "galaxy-s26-ultra::512GB::AT&T": {
+      "salePrice": 1449.99,
+      "promoNote": "AT&T Activation · Save $150 + up to $1,200 any-condition trade-in"
+    },
+    "galaxy-s26-ultra::256GB::Verizon": {
+      "salePrice": 1299.99,
+      "promoNote": "Verizon Activation · Save $100 + up to $1,200 off w/ MyPlan"
+    },
+    "galaxy-s26-ultra::512GB::Verizon": {
+      "salePrice": 1349.99,
+      "promoNote": "Verizon Upgrade Deal · $250 Instant Off + up to $1,200 MyPlan trade-in"
+    },
+    "galaxy-z-flip8::256GB": {
+      "salePrice": 999.99,
+      "promoNote": "Best Buy Year-End Deal · Save $200"
+    },
+    "galaxy-z-flip8::256GB::AT&T": {
+      "salePrice": 1099.99,
+      "promoNote": "AT&T Activation · Up to $1,200 off (Free w/ trade-in)"
+    },
+    "galaxy-z-flip8::256GB::Verizon": {
+      "salePrice": 1099.99,
+      "promoNote": "Verizon Activation · Up to $1,200 off w/ MyPlan trade-in"
+    },
+    "galaxy-z-fold8::256GB": {
+      "salePrice": 1699.99,
+      "promoNote": "Best Buy Year-End Deal · Save $200"
+    },
+    "galaxy-z-fold8::256GB::AT&T": {
+      "salePrice": 1799.99,
+      "promoNote": "AT&T Activation · Up to $1,900 off w/ trade-in ($1,200 any cond.)"
+    },
+    "galaxy-z-fold8::256GB::Verizon": {
+      "salePrice": 1799.99,
+      "promoNote": "Verizon Activation · Up to $1,200 off w/ MyPlan trade-in"
+    },
+    "galaxy-z-fold8-ultra::256GB": {
+      "salePrice": 1799.99,
+      "promoNote": "Best Buy Year-End Deal · Save $300"
+    },
+    "galaxy-z-fold8-ultra::256GB::AT&T": {
+      "salePrice": 1999.99,
+      "promoNote": "AT&T Activation · Up to $1,900 off w/ high-tier trade-in"
+    },
+    "galaxy-z-fold8-ultra::256GB::Verizon": {
+      "salePrice": 1999.99,
+      "promoNote": "Verizon Activation · Up to $1,200 off w/ MyPlan trade-in"
+    },
+    "galaxy-tab-s11::128GB": {
+      "salePrice": 699.99,
+      "promoNote": "Best Buy Year-End Deal · Save $100"
+    },
+    "galaxy-tab-s11::256GB": {
+      "salePrice": 799.99,
+      "promoNote": "Best Buy Year-End Deal · Save $70"
+    },
+    "galaxy-tab-s11-ultra::256GB": {
+      "salePrice": 899.99,
+      "promoNote": "Best Buy Year-End Sale · Save $300"
+    },
+    "galaxy-tab-s11-ultra::512GB": {
+      "salePrice": 999.99,
+      "promoNote": "Best Buy Year-End Sale · Save $500"
+    },
+    "galaxy-tab-s10-fe::128GB": {
+      "salePrice": 349.99,
+      "promoNote": "Best Buy Year-End Deal · Save $150 · S Pen Incl."
+    },
+    "galaxy-tab-s10-fe-plus::128GB": {
+      "salePrice": 499.99,
+      "promoNote": "Best Buy Year-End Deal · Save $200"
+    },
+    "galaxy-tab-a11-plus::128GB": {
+      "salePrice": 199.99,
+      "promoNote": "Best Buy Year-End Deal · Save $80"
+    },
+    "galaxy-tab-a11-plus::256GB": {
+      "salePrice": 279.99,
+      "promoNote": "Best Buy Year-End Deal · Save $100"
+    },
+    "galaxy-book6::16\"::512GB": {
+      "salePrice": 849.99,
+      "promoNote": "Best Buy Year-End Sale · Save $400 (Ends Dec 31)"
+    },
+    "galaxy-book6-pro::14\"::512GB": {
+      "salePrice": 1349.99,
+      "promoNote": "Best Buy Year-End Sale · Save $450 (Ends Dec 31)"
+    },
+    "galaxy-book6-pro::16\"::1TB": {
+      "salePrice": 1549.99,
+      "promoNote": "Best Buy Year-End Sale · Save $650 (Ends Dec 31)"
+    },
+    "galaxy-book6-ultra::16\"::1TB": {
+      "salePrice": 1949.99,
+      "promoNote": "Best Buy Year-End Creator Deal · Save $500"
+    },
+    "galaxy-book-edge::16\"::512GB": {
+      "salePrice": 869.99,
+      "promoNote": "Best Buy Clearance · Save $580"
+    },
+    "galaxy-buds4-pro": {
+      "salePrice": 199.99,
+      "promoNote": "Best Buy Year-End Deal · Save $50 (10% off w/ Galaxy phone)"
+    },
+    "galaxy-watch9::40mm::Wi-Fi / BT": {
+      "salePrice": 339.99,
+      "promoNote": "Best Buy Year-End Deal · Save $40 + 50% off bands"
+    },
+    "galaxy-watch9::44mm::Wi-Fi / BT": {
+      "salePrice": 369.99,
+      "promoNote": "Best Buy Year-End Deal · Save $40 + 50% off bands"
+    },
+    "galaxy-watch8-classic::46mm::Wi-Fi / BT": {
+      "salePrice": 349.99,
+      "promoNote": "Best Buy Year-End Deal · Save $150"
+    },
+    "galaxy-watch-ultra2::47mm::LTE": {
+      "salePrice": 629.99,
+      "promoNote": "Best Buy Year-End Deal · Save $70 (Bundle w/ Buds4 Pro Save $150)"
+    },
+    "galaxy-ring": {
+      "salePrice": 379.99,
+      "promoNote": "Best Buy Year-End Promo · Size Before You Buy"
+    }
+  },
+  "variantOverrides": {
+    "galaxy-s26::256GB::Black": {
+      "stockStatus": "order",
+      "updatedAt": "2026-12-28T06:41:56.813Z"
+    }
+  }
 }
