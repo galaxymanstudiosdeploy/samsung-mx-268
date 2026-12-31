@@ -1,7 +1,7 @@
 {
   "version": 3,
   "checkedDate": "Dec 31, 2026",
-  "updatedAt": "2026-12-31T17:34:00Z",
+  "updatedAt": "2026-12-31T18:04:00Z",
   "tierPricing": {
     "galaxy-a17-5g::128GB": {
       "salePrice": 219.99,
@@ -25,39 +25,11 @@
     },
     "galaxy-s26::256GB": {
       "salePrice": 849.99,
-      "promoNote": "Best Buy Year-End Deal · Save $150"
+      "promoNote": "Store #268 Verified Deal · Save $150"
     },
     "galaxy-s26::512GB": {
       "salePrice": 949.99,
       "promoNote": "Best Buy Year-End Deal · Save $250"
-    },
-    "galaxy-s26::256GB::AT&T": {
-      "salePrice": 899.99,
-      "promoNote": "AT&T Activation · Save $100 + up to $1,000 off w/ trade-in"
-    },
-    "galaxy-s26::512GB::AT&T": {
-      "salePrice": 1099.99,
-      "promoNote": "AT&T Activation · Save $100 + up to $1,000 off w/ trade-in"
-    },
-    "galaxy-s26::256GB::Verizon": {
-      "salePrice": 799.99,
-      "promoNote": "Verizon Year-End Deal · Save $200 + up to $1,000 MyPlan trade-in"
-    },
-    "galaxy-s26::512GB::Verizon": {
-      "salePrice": 1099.99,
-      "promoNote": "Verizon Activation · Save $100 + up to $1,000 off w/ MyPlan"
-    },
-    "galaxy-s26-plus::256GB": {
-      "salePrice": 1049.99,
-      "promoNote": "Best Buy Year-End Deal · Save $150"
-    },
-    "galaxy-s26-plus::256GB::AT&T": {
-      "salePrice": 1099.99,
-      "promoNote": "AT&T Activation · Save $100 + up to $1,200 off w/ trade-in"
-    },
-    "galaxy-s26-plus::256GB::Verizon": {
-      "salePrice": 949.99,
-      "promoNote": "Verizon Upgrade Deal · $250 Instant Off + up to $1,200 trade-in"
     },
     "galaxy-s26-ultra::256GB::AT&T": {
       "salePrice": 1299.99,
